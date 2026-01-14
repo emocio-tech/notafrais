@@ -1,0 +1,6 @@
+target/
+*.class
+.idea/
+*.iml
+notafrais.db
+.DS_Store
