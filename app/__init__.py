@@ -8,6 +8,10 @@ def create_app(test_config=None):
     if test_config:
         app.config.update(test_config)
 
+    from app import models
+
+    models.init_app(app)
+
     @app.route("/ping")
     def ping():
         return {"status": "ok"}
