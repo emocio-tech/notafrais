@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>NotaFrais — Alderan Conseil</title>
+  <style>
+    body { font-family: sans-serif; margin: 2rem; color: #222; }
+    table { border-collapse: collapse; }
+    th, td { border: 1px solid #999; padding: 4px 10px; }
+    nav a { margin-right: 1rem; }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="{{ url_for('notes.liste_notes') }}">Notes de frais</a>
+    <a href="{{ url_for('notes.nouvelle_note') }}">Nouvelle note</a>
+  </nav>
+  <hr>
+  {% block contenu %}{% endblock %}
+</body>
+</html>

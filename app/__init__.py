@@ -12,6 +12,14 @@ def create_app(test_config=None):
 
     models.init_app(app)
 
+    from app.routes import notes
+
+    app.register_blueprint(notes.bp)
+
+    from app.utils.dates import format_date_fr
+
+    app.jinja_env.filters["date_fr"] = format_date_fr
+
     @app.route("/ping")
     def ping():
         return {"status": "ok"}
