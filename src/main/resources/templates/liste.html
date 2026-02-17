@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{base :: entete('Notes de frais')}"></head>
+<body>
+<nav th:replace="~{base :: menu}"></nav>
+<h1>Notes de frais</h1>
+
+<form class="filtres" method="get" action="/notes">
+    <label>Employé
+        <select name="employe">
+            <option value="">Tous</option>
+            <option th:each="e : ${employes}" th:value="${e.id}" th:text="${e.libelle}"></option>
+        </select>
+    </label>
+    <label>Mois <input type="text" name="mois" placeholder="2026-04" size="8"></label>
+    <label>Statut
+        <select name="statut">
+            <option value="">Tous</option>
+            <option th:each="s : ${statuts}" th:value="${s}" th:text="${s}"></option>
+        </select>
+    </label>
+    <button type="submit">Filtrer</button>
+</form>
+
+<table>
+    <tr>
+        <th>N°</th><th>Date</th><th>Employé</th><th>Catégorie</th>
+        <th>Libellé</th><th>HT</th><th>TTC</th><th>Statut</th>
+    </tr>
+    <tr th:each="n : ${notes}">
+        <td><a th:href="'/notes/' + ${n.id}" th:text="${n.id}"></a></td>
+        <td th:text="${n.date}"></td>
+        <td th:text="${n.employe}"></td>
+        <td th:text="${n.categorie}"></td>
+        <td th:text="${n.libelle}"></td>
+        <td th:text="${#numbers.formatDecimal(n.montantHt, 1, 'NONE', 2, 'COMMA')} + ' €'"></td>
+        <td th:text="${#numbers.formatDecimal(n.montantTtc, 1, 'NONE', 2, 'COMMA')} + ' €'"></td>
+        <td th:text="${n.statut}"></td>
+    </tr>
+</table>
+</body>
+</html>

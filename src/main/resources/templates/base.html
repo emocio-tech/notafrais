@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="entete(titre)">
+    <meta charset="UTF-8">
+    <title th:text="${titre} + ' — NotaFrais'">NotaFrais</title>
+    <style>
+        body { font-family: sans-serif; margin: 2em; color: #222; }
+        table { border-collapse: collapse; margin-top: 1em; }
+        th, td { border: 1px solid #bbb; padding: 4px 10px; text-align: left; }
+        th { background: #eee; }
+        nav a { margin-right: 1.5em; }
+        form.filtres label { margin-right: 1em; }
+        dl dt { font-weight: bold; margin-top: .6em; }
+    </style>
+</head>
+<body>
+<nav th:fragment="menu">
+    <a href="/notes">Notes de frais</a>
+    <a href="/notes/nouvelle">Nouvelle note</a>
+    <a href="/rapports/2026/4">Rapport mensuel</a>
+</nav>
+</body>
+</html>

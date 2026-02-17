@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{base :: entete('Nouvelle note')}"></head>
+<body>
+<nav th:replace="~{base :: menu}"></nav>
+<h1>Nouvelle note de frais</h1>
+
+<form method="post" action="/notes">
+    <p>
+        <label>Employé
+            <select name="employeId">
+                <option th:each="e : ${employes}" th:value="${e.id}" th:text="${e.libelle}"></option>
+            </select>
+        </label>
+    </p>
+    <p><label>Date <input type="date" name="date" required></label></p>
+    <p>
+        <label>Catégorie
+            <select name="categorie">
+                <option>Restaurant</option>
+                <option>Transport</option>
+                <option>Hébergement</option>
+                <option>Divers</option>
+            </select>
+        </label>
+    </p>
+    <p><label>Libellé <input type="text" name="libelle" size="50" required></label></p>
+    <p><label>Montant HT <input type="number" name="montantHt" step="0.01" min="0" required> €</label></p>
+    <p><button type="submit">Soumettre</button></p>
+</form>
+</body>
+</html>

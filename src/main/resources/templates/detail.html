@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{base :: entete('Note ' + ${note.id})}"></head>
+<body>
+<nav th:replace="~{base :: menu}"></nav>
+<h1 th:text="'Note de frais n°' + ${note.id}">Note de frais</h1>
+
+<dl>
+    <dt>Employé</dt><dd th:text="${note.employe}"></dd>
+    <dt>Date</dt><dd th:text="${note.date}"></dd>
+    <dt>Catégorie</dt><dd th:text="${note.categorie}"></dd>
+    <dt>Libellé</dt><dd th:text="${note.libelle}"></dd>
+    <dt>Montant HT</dt><dd th:text="${#numbers.formatDecimal(note.montantHt, 1, 'NONE', 2, 'COMMA')} + ' €'"></dd>
+    <dt>TVA</dt><dd th:text="${#numbers.formatDecimal(note.tva, 1, 'NONE', 2, 'COMMA')} + ' €'"></dd>
+    <dt>Montant TTC</dt><dd th:text="${#numbers.formatDecimal(note.montantTtc, 1, 'NONE', 2, 'COMMA')} + ' €'"></dd>
+    <dt>Statut</dt><dd th:text="${note.statut}"></dd>
+</dl>
+
+<form method="post" th:action="'/notes/' + ${note.id} + '/statut'">
+    <label>Changer le statut
+        <select name="statut">
+            <option th:each="s : ${statuts}" th:value="${s}" th:text="${s}"></option>
+        </select>
+    </label>
+    <button type="submit">Enregistrer</button>
+</form>
+
+<p><a href="/notes">Retour à la liste</a></p>
+</body>
+</html>
