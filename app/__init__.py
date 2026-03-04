@@ -12,9 +12,10 @@ def create_app(test_config=None):
 
     models.init_app(app)
 
-    from app.routes import notes
+    from app.routes import notes, reports
 
     app.register_blueprint(notes.bp)
+    app.register_blueprint(reports.bp)
 
     from app.utils.dates import format_date_fr
 

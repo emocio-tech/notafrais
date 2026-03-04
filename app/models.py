@@ -4,6 +4,8 @@ from pathlib import Path
 
 from flask import current_app, g
 
+from app.utils.dates import mois_bornes
+
 STATUT_SOUMISE = "soumise"
 STATUT_VALIDEE = "validée"
 STATUT_REFUSEE = "refusée"
@@ -71,6 +73,17 @@ def lister_notes(employe_id=None, mois=None, statut=None):
         params.append(statut)
     requete += " ORDER BY n.date_note DESC, n.id DESC LIMIT 200"
     return get_db().execute(requete, params).fetchall()
+
+
+def notes_du_mois(annee, mois):
+    """Notes du mois avec les informations employé (export et rapport)."""
+    debut, fin = mois_bornes(annee, mois)
+    return get_db().execute(
+        "SELECT n.*, e.nom, e.prenom, e.email, e.iban FROM notes_frais n"
+        " JOIN employes e ON e.id = n.employe_id"
+        " WHERE n.date_note BETWEEN ? AND ? ORDER BY n.date_note, n.id",
+        (debut, fin),
+    ).fetchall()
 
 
 def get_notes_by_employe(employe_id):
