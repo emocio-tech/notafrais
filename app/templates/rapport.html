@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block contenu %}
+<h1>Rapport mensuel — {{ titre_mois }}</h1>
+<table>
+  <tr><th>Employé</th><th>Total TTC validé</th></tr>
+  {% for l in lignes %}
+  <tr><td>{{ l['prenom'] }} {{ l['nom'] }}</td><td>{{ '%.2f'|format(l['total_ttc']) }} €</td></tr>
+  {% endfor %}
+</table>
+<p><a href="{{ url_for('reports.export_csv', annee=annee, mois=mois) }}">Télécharger l'export CSV</a></p>
+{% endblock %}
