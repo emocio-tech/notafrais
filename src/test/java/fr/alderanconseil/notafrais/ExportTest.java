@@ -1,5 +1,6 @@
 package fr.alderanconseil.notafrais;
 
+import fr.alderanconseil.notafrais.modeles.Statut;
 import fr.alderanconseil.notafrais.services.ServiceTva;
 import org.junit.jupiter.api.Test;
 
@@ -15,7 +16,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 class ExportTest extends BaseDeTest {
 
-    private static final String STATUT_VALIDEE = "validée";
+    private static final String STATUT_VALIDEE = Statut.VALIDEE.name();
 
     private List<String[]> lignesCsv(String csv) {
         List<String[]> lignes = new ArrayList<>();

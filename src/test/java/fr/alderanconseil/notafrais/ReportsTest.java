@@ -1,6 +1,7 @@
 package fr.alderanconseil.notafrais;
 
 import com.fasterxml.jackson.core.type.TypeReference;
+import fr.alderanconseil.notafrais.modeles.Statut;
 import fr.alderanconseil.notafrais.services.ServiceTva;
 import org.junit.jupiter.api.Test;
 
@@ -16,7 +17,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 class ReportsTest extends BaseDeTest {
 
-    private static final String STATUT_VALIDEE = "validée";
+    private static final String STATUT_VALIDEE = Statut.VALIDEE.name();
 
     @Test
     void rapportMensuelParEmploye() throws Exception {

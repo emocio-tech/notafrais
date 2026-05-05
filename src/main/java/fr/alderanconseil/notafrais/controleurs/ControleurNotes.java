@@ -1,6 +1,7 @@
 package fr.alderanconseil.notafrais.controleurs;
 
 import fr.alderanconseil.notafrais.modeles.Notes;
+import fr.alderanconseil.notafrais.modeles.Statut;
 import fr.alderanconseil.notafrais.services.ServiceTva;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -15,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -26,7 +28,7 @@ import java.util.Optional;
 @Controller
 public class ControleurNotes {
 
-    private static final List<String> STATUTS = List.of("soumise", "validée", "refusée");
+    private static final List<String> STATUTS = Arrays.stream(Statut.values()).map(Statut::name).toList();
 
     private final Notes notes;
 
@@ -108,7 +110,7 @@ public class ControleurNotes {
 
     @PostMapping("/notes/{id}/statut")
     public String changerStatut(@PathVariable long id, @RequestParam String statut) {
-        notes.changerStatut(id, statut);
+        notes.changerStatut(id, Statut.valueOf(statut).name());
         return "redirect:/notes/" + id;
     }
 

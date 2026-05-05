@@ -92,7 +92,7 @@ public class Notes {
             ps.setString(3, categorie);
             ps.setString(4, libelle);
             ps.setDouble(5, montantHt);
-            ps.setString(6, "soumise");
+            ps.setString(6, Statut.SOUMISE.name());
             return ps;
         }, cles);
         return cles.getKey().longValue();

@@ -1,6 +1,7 @@
 package fr.alderanconseil.notafrais;
 
 import com.fasterxml.jackson.core.type.TypeReference;
+import fr.alderanconseil.notafrais.modeles.Statut;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 
@@ -61,28 +62,28 @@ class NotesTest extends BaseDeTest {
         long id = json.readTree(corps).get("id").asLong();
         mvc.perform(get("/notes/" + id))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.statut").value("soumise"))
+                .andExpect(jsonPath("$.statut").value(Statut.SOUMISE.name()))
                 .andExpect(jsonPath("$.montantHt").value(42.00));
     }
 
     @Test
     void changementDeStatut() throws Exception {
-        mvc.perform(post("/notes/2/statut").param("statut", "validée"))
+        mvc.perform(post("/notes/2/statut").param("statut", Statut.VALIDEE.name()))
                 .andExpect(status().is3xxRedirection());
         mvc.perform(get("/notes/2"))
-                .andExpect(jsonPath("$.statut").value("validée"));
+                .andExpect(jsonPath("$.statut").value(Statut.VALIDEE.name()));
     }
 
     @Test
     void filtreParStatut() throws Exception {
         Integer attendues = jdbc.queryForObject(
-                "SELECT count(*) FROM notes WHERE statut = ?", Integer.class, "refusée");
-        String corps = mvc.perform(get("/notes").param("statut", "refusée"))
+                "SELECT count(*) FROM notes WHERE statut = ?", Integer.class, Statut.REFUSEE.name());
+        String corps = mvc.perform(get("/notes").param("statut", Statut.REFUSEE.name()))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
         List<Map<String, Object>> lignes = json.readValue(corps, new TypeReference<>() {
         });
         assertEquals(attendues.intValue(), lignes.size());
-        assertTrue(lignes.stream().allMatch(l -> "refusée".equals(l.get("statut"))));
+        assertTrue(lignes.stream().allMatch(l -> Statut.REFUSEE.name().equals(l.get("statut"))));
     }
 }
