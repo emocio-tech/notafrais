@@ -1,16 +1,20 @@
 """Accès aux données (SQLite)."""
 import sqlite3
+from enum import Enum
 from pathlib import Path
 
 from flask import current_app, g
 
 from app.utils.dates import mois_bornes
 
-STATUT_SOUMISE = "soumise"
-STATUT_VALIDEE = "validée"
-STATUT_REFUSEE = "refusée"
 
-STATUTS = (STATUT_SOUMISE, STATUT_VALIDEE, STATUT_REFUSEE)
+class Statut(str, Enum):
+    """Statuts possibles d'une note de frais."""
+
+    SOUMISE = "SOUMISE"
+    VALIDEE = "VALIDEE"
+    REFUSEE = "REFUSEE"
+
 
 SEED_SQL = Path(__file__).resolve().parent.parent / "scripts" / "seed.sql"
 
@@ -100,7 +104,7 @@ def creer_note(employe_id, date_note, categorie, libelle, montant_ht):
     cur = db.execute(
         "INSERT INTO notes_frais (employe_id, date_note, categorie, libelle, montant_ht, statut)"
         " VALUES (?, ?, ?, ?, ?, ?)",
-        (employe_id, date_note, categorie, libelle, montant_ht, STATUT_SOUMISE),
+        (employe_id, date_note, categorie, libelle, montant_ht, Statut.SOUMISE.value),
     )
     db.commit()
     return cur.lastrowid

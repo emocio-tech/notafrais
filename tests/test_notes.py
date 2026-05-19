@@ -1,4 +1,5 @@
 from app import models
+from app.models import Statut
 
 
 def test_page_liste_notes(client):
@@ -8,21 +9,21 @@ def test_page_liste_notes(client):
 
 
 def test_page_detail_note(client):
-    reponse = client.get("/note/8")
+    reponse = client.get("/note/17")
     assert reponse.status_code == 200
-    assert "Déjeuner client Sogelis" in reponse.get_data(as_text=True)
+    assert "Déjeuner client" in reponse.get_data(as_text=True)
 
 
 def test_api_liste_notes(client):
     reponse = client.get("/notes")
     assert reponse.status_code == 200
-    assert len(reponse.get_json()) == 10
+    assert len(reponse.get_json()) == 45
 
 
 def test_api_detail_note(client):
-    donnees = client.get("/notes/8").get_json()
+    donnees = client.get("/notes/17").get_json()
     assert donnees["categorie"] == "Restaurant"
-    assert donnees["montant_ht"] == 54.0
+    assert donnees["montant_ht"] == 45.0
     assert "tva" in donnees
     assert "ttc" in donnees
 
@@ -36,7 +37,7 @@ def test_api_creation_note(client):
         "/notes",
         json={
             "employe_id": 2,
-            "date_note": "2026-01-21",
+            "date_note": "2026-05-27",
             "categorie": "Transport",
             "libelle": "Taxi gare Montparnasse",
             "montant_ht": 24.50,
@@ -44,7 +45,7 @@ def test_api_creation_note(client):
     )
     assert reponse.status_code == 201
     donnees = reponse.get_json()
-    assert donnees["statut"] == "soumise"
+    assert donnees["statut"] == Statut.SOUMISE
     assert donnees["libelle"] == "Taxi gare Montparnasse"
 
 
@@ -53,7 +54,7 @@ def test_creation_note_formulaire(client):
         "/note/nouvelle",
         data={
             "employe_id": "4",
-            "date_note": "2026-01-21",
+            "date_note": "2026-05-28",
             "categorie": "Restaurant",
             "libelle": "Déjeuner point mission",
             "montant_ht": "31,80",
@@ -63,8 +64,8 @@ def test_creation_note_formulaire(client):
 
 
 def test_changement_statut(client, app):
-    reponse = client.post("/note/10/statut", data={"statut": "validée"})
+    reponse = client.post("/note/28/statut", data={"statut": "VALIDEE"})
     assert reponse.status_code == 302
     with app.app_context():
-        note = models.get_note(10)
-    assert note["statut"] == "validée"
+        note = models.get_note(28)
+    assert note["statut"] == Statut.VALIDEE

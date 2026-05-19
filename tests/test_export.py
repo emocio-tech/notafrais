@@ -2,11 +2,12 @@ import csv
 import io
 
 from app import models
+from app.models import Statut
 from app.services.export import genere_csv
 from app.services.tva import calcule_ttc
 
 ANNEE = 2026
-MOIS = 1
+MOIS = 4
 
 
 def _lignes_csv(app, annee, mois):
@@ -18,7 +19,7 @@ def _lignes_csv(app, annee, mois):
 def _notes_validees(app, annee, mois):
     with app.app_context():
         notes = models.notes_du_mois(annee, mois)
-    return [n for n in notes if n["statut"] == "validée"]
+    return [n for n in notes if n["statut"] == Statut.VALIDEE]
 
 
 def test_export_en_tetes(app):

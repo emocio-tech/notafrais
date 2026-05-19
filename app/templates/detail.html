@@ -11,10 +11,10 @@
   <tr><th>Montant TTC</th><td>{{ '%.2f'|format(note['ttc']) }} €</td></tr>
   <tr><th>Statut</th><td>{{ note['statut'] }}</td></tr>
 </table>
-{% if note['statut'] == 'soumise' %}
+{% if note['statut'] == 'SOUMISE' %}
 <form method="post" action="{{ url_for('notes.changer_statut', note_id=note['id']) }}">
-  <button name="statut" value="validée">Valider</button>
-  <button name="statut" value="refusée">Refuser</button>
+  <button name="statut" value="VALIDEE">Valider</button>
+  <button name="statut" value="REFUSEE">Refuser</button>
 </form>
 {% endif %}
 {% endblock %}

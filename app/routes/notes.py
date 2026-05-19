@@ -35,7 +35,7 @@ def liste_notes():
         "liste.html",
         notes=notes,
         employes=models.lister_employes(),
-        statuts=models.STATUTS,
+        statuts=[s.value for s in models.Statut],
         filtres={"employe": employe_id, "mois": mois or "", "statut": statut or ""},
     )
 
@@ -72,7 +72,7 @@ def changer_statut(note_id):
     if note is None:
         abort(404)
     statut = request.form["statut"]
-    if statut not in (models.STATUT_VALIDEE, models.STATUT_REFUSEE):
+    if statut not in (models.Statut.VALIDEE.value, models.Statut.REFUSEE.value):
         abort(400)
     models.changer_statut(note_id, statut)
     return redirect(url_for("notes.detail_note", note_id=note_id))
