@@ -1,0 +1,17 @@
+id;date;nom;prenom;email;iban;categorie;libelle;montant_ht;tva;ttc
+16;2026-04-01;Garnier;Sophie;sophie.garnier@alderan-conseil.fr;FR7630006000011247863250095;Transport;Billet TGV Paris-Bordeaux audit Sequoia;89.00;17.80;106.80
+17;2026-04-08;Moreau;Julien;julien.moreau@alderan-conseil.fr;FR3310096000502211870365287;Restaurant;Déjeuner client Nexalis;45.00;9.00;54.00
+18;2026-04-02;Benali;Karim;karim.benali@alderan-conseil.fr;FR1430004000031598427600144;Hébergement;Hôtel Bordeaux 1 nuit audit Sequoia;102.00;20.40;122.40
+19;2026-04-06;Dubois;Claire;claire.dubois@alderan-conseil.fr;FR8912739000308854126930472;Restaurant;Déjeuner équipe fin de sprint;58.90;11.78;70.68
+20;2026-04-07;Lefèvre;Thomas;thomas.lefevre@alderan-conseil.fr;FR0530003000709642158730521;Transport;Taxi aéroport Mérignac;28.50;5.70;34.20
+21;2026-04-09;Rousseau;Amélie;amelie.rousseau@alderan-conseil.fr;FR4710278060413306954120744;Divers;Câbles réseau plateau projet;18.40;3.68;22.08
+22;2026-04-10;Petit;Nicolas;nicolas.petit@alderan-conseil.fr;FR6217806004521140090857319;Restaurant;Déjeuner comité de pilotage Hermes;66.20;13.24;79.44
+23;2026-04-14;Martin;Élodie;elodie.martin@alderan-conseil.fr;FR2810107001011952374680296;Transport;Billet TER Rennes aller-retour;31.60;6.32;37.92
+24;2026-04-15;Garnier;Sophie;sophie.garnier@alderan-conseil.fr;FR7630006000011247863250095;Divers;Impression supports formation;12.30;2.46;14.76
+25;2026-04-16;Benali;Karim;karim.benali@alderan-conseil.fr;FR1430004000031598427600144;Restaurant;Dîner mission Bordeaux;44.70;8.94;53.64
+26;2026-04-17;Moreau;Julien;julien.moreau@alderan-conseil.fr;FR3310096000502211870365287;Transport;Métro et RER semaine mission;22.80;4.56;27.36
+27;2026-04-21;Dubois;Claire;claire.dubois@alderan-conseil.fr;FR8912739000308854126930472;Hébergement;Hôtel Rennes 1 nuit atelier client;88.00;17.60;105.60
+28;2026-04-22;Lefèvre;Thomas;thomas.lefevre@alderan-conseil.fr;FR0530003000709642158730521;Restaurant;Déjeuner partenaire Ovalys;49.60;9.92;59.52
+29;2026-04-23;Rousseau;Amélie;amelie.rousseau@alderan-conseil.fr;FR4710278060413306954120744;Divers;Clé USB chiffrée livraison client;35.90;7.18;43.08
+30;2026-04-24;Petit;Nicolas;nicolas.petit@alderan-conseil.fr;FR6217806004521140090857319;Transport;Location voiture 1 jour visite site;76.40;15.28;91.68
+31;2026-04-28;Martin;Élodie;elodie.martin@alderan-conseil.fr;FR2810107001011952374680296;Restaurant;Déjeuner revue de contrat;39.80;7.96;47.76
