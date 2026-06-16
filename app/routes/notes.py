@@ -2,6 +2,7 @@
 from flask import (
     Blueprint,
     abort,
+    current_app,
     jsonify,
     redirect,
     render_template,
@@ -60,6 +61,12 @@ def nouvelle_note():
             request.form["libelle"],
             montant,
         )
+        current_app.logger.info(
+            "Création note %s (%s) par %s",
+            note_id,
+            request.form["categorie"],
+            request.headers.get("X-Utilisateur", "inconnu"),
+        )
         return redirect(url_for("notes.detail_note", note_id=note_id))
     return render_template(
         "nouvelle.html", employes=models.lister_employes(), categories=CATEGORIES
@@ -75,6 +82,12 @@ def changer_statut(note_id):
     if statut not in (models.Statut.VALIDEE.value, models.Statut.REFUSEE.value):
         abort(400)
     models.changer_statut(note_id, statut)
+    utilisateur = request.headers.get("X-Utilisateur", "inconnu")
+    action = "Validation" if statut == models.Statut.VALIDEE.value else "Refus"
+    current_app.logger.info("%s note %s par %s", action, note_id, utilisateur)
+    current_app.logger.debug(
+        "Session %s pour %s", request.cookies.get("session", "-"), utilisateur
+    )
     return redirect(url_for("notes.detail_note", note_id=note_id))
 
 

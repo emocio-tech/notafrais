@@ -1,4 +1,7 @@
 """Factory de l'application NotaFrais."""
+import logging
+from pathlib import Path
+
 from flask import Flask
 
 
@@ -21,8 +24,25 @@ def create_app(test_config=None):
 
     app.jinja_env.filters["date_fr"] = format_date_fr
 
+    if not app.testing:
+        _configurer_journal(app)
+        app.logger.info("Démarrage de NotaFrais")
+
     @app.route("/ping")
     def ping():
         return {"status": "ok"}
 
     return app
+
+
+def _configurer_journal(app):
+    dossier = Path(app.root_path).parent / "logs"
+    dossier.mkdir(exist_ok=True)
+    gestionnaire = logging.FileHandler(dossier / "app.log", encoding="utf-8")
+    gestionnaire.setFormatter(
+        logging.Formatter(
+            "%(asctime)s %(levelname)s %(message)s", datefmt="%Y-%m-%d %H:%M:%S"
+        )
+    )
+    app.logger.addHandler(gestionnaire)
+    app.logger.setLevel(app.config.get("LOG_LEVEL", "INFO"))
