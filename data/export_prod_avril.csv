@@ -1,0 +1,14 @@
+id;date;nom;prenom;email;iban;categorie;libelle;montant_ht;tva;ttc
+16;2026-04-01;Moreau;Julien;julien.moreau@alderan-conseil.fr;FR1420041010050500013M02606;Transport;Taxi gare de Lyon;18.60;3.72;22.32
+17;2026-04-08;Benali;Karim;karim.benali@alderan-conseil.fr;FR3330002005500000157841Z25;Restaurant;Déjeuner client;45.00;9.00;54.00
+18;2026-04-02;Garnier;Sophie;sophie.garnier@alderan-conseil.fr;FR7630006000011234567890189;Hébergement;Hôtel Nantes 1 nuit;98.00;19.60;117.60
+19;2026-04-06;Nguyen;Thomas;thomas.nguyen@alderan-conseil.fr;FR5510096000701234567890123;Restaurant;Déjeuner partenaire Nexio;52.40;10.48;62.88
+20;2026-04-07;Rossi;Marc;marc.rossi@alderan-conseil.fr;FR6117569000509876501234567;Transport;Billet TGV Paris-Lyon;86.00;17.20;103.20
+22;2026-04-10;Dubois;Amandine;amandine.dubois@alderan-conseil.fr;FR4230003000405000012345678;Restaurant;Repas équipe recette;63.10;12.62;75.72
+23;2026-04-14;Kaddour;Leïla;leila.kaddour@alderan-conseil.fr;FR2010278060451111000222233;Hébergement;Hôtel Toulouse 2 nuits;189.00;37.80;226.80
+24;2026-04-15;Moreau;Julien;julien.moreau@alderan-conseil.fr;FR1420041010050500013M02606;Restaurant;Déjeuner comité pilotage;38.90;7.78;46.68
+25;2026-04-16;Garnier;Sophie;sophie.garnier@alderan-conseil.fr;FR7630006000011234567890189;Transport;Parking aéroport Orly;27.50;5.50;33.00
+26;2026-04-17;Benali;Karim;karim.benali@alderan-conseil.fr;FR3330002005500000157841Z25;Divers;Licence outil maquettage 1 mois;29.00;5.80;34.80
+27;2026-04-21;Nguyen;Thomas;thomas.nguyen@alderan-conseil.fr;FR5510096000701234567890123;Transport;Métro / RER semaine 17;22.95;4.59;27.54
+29;2026-04-23;Lefebvre;Claire;claire.lefebvre@alderan-conseil.fr;FR8912739000309876543210907;Hébergement;Hôtel Strasbourg 1 nuit;104.00;20.80;124.80
+31;2026-04-29;Kaddour;Leïla;leila.kaddour@alderan-conseil.fr;FR2010278060451111000222233;Transport;Taxi retour mission;46.80;9.36;56.16
