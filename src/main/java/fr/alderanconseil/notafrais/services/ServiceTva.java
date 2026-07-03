@@ -1,5 +1,7 @@
 package fr.alderanconseil.notafrais.services;
 
+import java.text.Normalizer;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -19,7 +21,10 @@ public class ServiceTva {
      * Retourne le taux de TVA applicable à une catégorie de note de frais.
      */
     public static double tauxTva(String categorie) {
-        return TAUX_TVA.getOrDefault(categorie, TAUX_DEFAUT);
+        String cle = Normalizer.normalize(categorie, Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "")
+                .toLowerCase(Locale.ROOT);
+        return TAUX_TVA.getOrDefault(cle, TAUX_DEFAUT);
     }
 
     /**
