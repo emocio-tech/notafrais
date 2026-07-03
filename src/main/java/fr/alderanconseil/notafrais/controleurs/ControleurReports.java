@@ -1,6 +1,7 @@
 package fr.alderanconseil.notafrais.controleurs;
 
 import fr.alderanconseil.notafrais.modeles.Notes;
+import fr.alderanconseil.notafrais.modeles.Statut;
 import fr.alderanconseil.notafrais.services.ServiceExport;
 import fr.alderanconseil.notafrais.services.ServiceTva;
 import org.springframework.http.HttpHeaders;
@@ -56,7 +57,7 @@ public class ControleurReports {
                           Model model) {
         Map<String, Double> totaux = new TreeMap<>();
         for (Notes.Note note : notes.notesDuMois(annee, mois)) {
-            if (!"validée".equals(note.statut())) {
+            if (!Statut.VALIDEE.name().equals(note.statut())) {
                 continue;
             }
             double ttc = ServiceTva.calculeTtc(note.montantHt(), note.categorie());

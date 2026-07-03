@@ -1,6 +1,7 @@
 package fr.alderanconseil.notafrais.services;
 
 import fr.alderanconseil.notafrais.modeles.Notes;
+import fr.alderanconseil.notafrais.modeles.Statut;
 import org.springframework.stereotype.Service;
 
 import java.util.Locale;
@@ -25,7 +26,7 @@ public class ServiceExport {
     public String exportMensuel(int annee, int mois) {
         StringBuilder csv = new StringBuilder(ENTETE).append('\n');
         for (Notes.Note note : notes.notesDuMois(annee, mois)) {
-            if (!"validée".equals(note.statut())) {
+            if (!Statut.VALIDEE.name().equals(note.statut())) {
                 continue;
             }
             double ttc = ServiceTva.calculeTtc(note.montantHt(), note.categorie());
