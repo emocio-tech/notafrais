@@ -26,7 +26,7 @@ def rapport_mensuel(annee, mois):
     """Rapport mensuel : total TTC des notes validées, par employé."""
     totaux = {}
     for note in models.notes_du_mois(annee, mois):
-        if note["statut"] == "validée":
+        if note["statut"] == models.Statut.VALIDEE:
             cle = (note["nom"], note["prenom"])
             totaux[cle] = totaux.get(cle, 0) + calcule_ttc(
                 note["montant_ht"], note["categorie"]

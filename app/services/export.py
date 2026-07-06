@@ -17,7 +17,7 @@ def genere_csv(annee, mois):
     writer = csv.writer(tampon, delimiter=";")
     writer.writerow(COLONNES)
     for note in models.notes_du_mois(annee, mois):
-        if note["statut"] == "validée":
+        if note["statut"] == models.Statut.VALIDEE:
             writer.writerow([
                 note["id"],
                 note["date_note"],
