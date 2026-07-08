@@ -57,10 +57,25 @@ def test_creation_note_formulaire(client):
             "date_note": "2026-05-28",
             "categorie": "Restaurant",
             "libelle": "Déjeuner point mission",
-            "montant_ht": "31,80",
+            "montant_ht": "21,80",
         },
     )
     assert reponse.status_code == 302
+
+
+def test_creation_note_repas_au_dela_du_plafond(client):
+    reponse = client.post(
+        "/note/nouvelle",
+        data={
+            "employe_id": "4",
+            "date_note": "2026-06-04",
+            "categorie": "Restaurant",
+            "libelle": "Dîner mission Lyon",
+            "montant_ht": "32,00",
+        },
+    )
+    assert reponse.status_code == 400
+    assert "plafond repas" in reponse.get_data(as_text=True)
 
 
 def test_changement_statut(client, app):

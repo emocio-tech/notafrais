@@ -10,3 +10,4 @@ class Config:
         os.path.join(os.path.dirname(__file__), "notafrais.db"),
     )
     LOG_LEVEL = os.environ.get("LOG_LEVEL", "INFO")
+    PLAFOND_REPAS_EUR = 30.0

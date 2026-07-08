@@ -54,6 +54,21 @@ def nouvelle_note():
     if request.method == "POST":
         # TODO gérer les devises (demande de Karim 2023)
         montant = float(request.form["montant_ht"].replace(",", "."))
+        categorie = request.form["categorie"]
+        if (
+            categorie == "Restaurant"
+            and calcule_ttc(montant, categorie)
+            > current_app.config["PLAFOND_REPAS_EUR"]
+        ):
+            return (
+                render_template(
+                    "nouvelle.html",
+                    employes=models.lister_employes(),
+                    categories=CATEGORIES,
+                    erreur="Le montant dépasse le plafond repas (30,00 €).",
+                ),
+                400,
+            )
         note_id = models.creer_note(
             int(request.form["employe_id"]),
             request.form["date_note"],
