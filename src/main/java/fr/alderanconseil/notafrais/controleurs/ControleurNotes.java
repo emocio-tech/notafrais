@@ -3,6 +3,7 @@ package fr.alderanconseil.notafrais.controleurs;
 import fr.alderanconseil.notafrais.modeles.Notes;
 import fr.alderanconseil.notafrais.modeles.Statut;
 import fr.alderanconseil.notafrais.services.ServiceTva;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -31,6 +32,9 @@ public class ControleurNotes {
     private static final List<String> STATUTS = Arrays.stream(Statut.values()).map(Statut::name).toList();
 
     private final Notes notes;
+
+    @Value("${notafrais.plafond-repas-eur}")
+    private double plafondRepas;
 
     public ControleurNotes(Notes notes) {
         this.notes = notes;
@@ -88,7 +92,14 @@ public class ControleurNotes {
     @PostMapping(value = "/notes", consumes = MediaType.APPLICATION_FORM_URLENCODED_VALUE)
     public String creerDepuisFormulaire(@RequestParam long employeId, @RequestParam String date,
                                         @RequestParam String categorie, @RequestParam String libelle,
-                                        @RequestParam double montantHt) {
+                                        @RequestParam double montantHt, Model model) {
+        if ("Restaurant".equals(categorie) && ServiceTva.calculeTtc(montantHt, categorie) > plafondRepas) {
+            model.addAttribute("erreur",
+                    String.format(java.util.Locale.FRENCH,
+                            "Le montant dépasse le plafond repas (%.2f €).", plafondRepas));
+            model.addAttribute("employes", notes.employes());
+            return "nouvelle";
+        }
         long id = notes.creer(employeId, date, categorie, libelle, montantHt);
         return "redirect:/notes/" + id;
     }
