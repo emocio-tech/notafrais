@@ -22,14 +22,14 @@ CREATE TABLE notes_frais (
 
 
 INSERT INTO employes (id, nom, prenom, email, telephone, iban) VALUES
-(1, 'Garnier', 'Sophie', 'sophie.garnier@alderan-conseil.fr', '06 12 45 78 32', 'FR7630006000011234567890189'),
-(2, 'Moreau', 'Julien', 'julien.moreau@alderan-conseil.fr', '06 71 23 90 45', 'FR1420041010050500013M02606'),
-(3, 'Benali', 'Karim', 'karim.benali@alderan-conseil.fr', '07 58 34 12 76', 'FR3330002005500000157841Z25'),
-(4, 'Lefebvre', 'Claire', 'claire.lefebvre@alderan-conseil.fr', '06 44 87 21 09', 'FR8912739000309876543210907'),
-(5, 'Nguyen', 'Thomas', 'thomas.nguyen@alderan-conseil.fr', '07 63 55 48 20', 'FR5510096000701234567890123'),
-(6, 'Dubois', 'Amandine', 'amandine.dubois@alderan-conseil.fr', '06 98 12 37 54', 'FR4230003000405000012345678'),
-(7, 'Rossi', 'Marc', 'marc.rossi@alderan-conseil.fr', '06 25 68 41 93', 'FR6117569000509876501234567'),
-(8, 'Kaddour', 'Leïla', 'leila.kaddour@alderan-conseil.fr', '07 81 09 62 35', 'FR2010278060451111000222233');
+(1, 'Charvet', 'Élise', 'elise.charvet@alderan-conseil.fr', '06 51 20 47 88', 'FR7611315000011002003004052'),
+(2, 'Berthier', 'Paul', 'paul.berthier@alderan-conseil.fr', '07 32 84 16 59', 'FR7630056009991000200030044'),
+(3, 'Okafor', 'Daniel', 'daniel.okafor@alderan-conseil.fr', '06 17 92 63 40', 'FR7612548029981111222233307'),
+(4, 'Vasseur', 'Hélène', 'helene.vasseur@alderan-conseil.fr', '06 74 08 35 96', 'FR7610278036212000300040015'),
+(5, 'Tissot', 'Romain', 'romain.tissot@alderan-conseil.fr', '07 45 26 81 03', 'FR7616598000019876012345603'),
+(6, 'Naceri', 'Yasmine', 'yasmine.naceri@alderan-conseil.fr', '06 29 53 70 14', 'FR7614410000031234509876120'),
+(7, 'Kowalski', 'Adam', 'adam.kowalski@alderan-conseil.fr', '06 83 46 05 27', 'FR7617515900001112223334455'),
+(8, 'Delorme', 'Agnès', 'agnes.delorme@alderan-conseil.fr', '07 96 31 58 42', 'FR7610107001019998887776663');
 
 INSERT INTO notes_frais (id, employe_id, date_note, categorie, libelle, montant_ht, statut) VALUES
 (1, 1, '2026-03-02', 'Transport', 'Taxi aéroport CDG', 42.00, 'VALIDEE'),

@@ -100,9 +100,6 @@ def changer_statut(note_id):
     utilisateur = request.headers.get("X-Utilisateur", "inconnu")
     action = "Validation" if statut == models.Statut.VALIDEE.value else "Refus"
     current_app.logger.info("%s note %s par %s", action, note_id, utilisateur)
-    current_app.logger.debug(
-        "Session %s pour %s", request.cookies.get("session", "-"), utilisateur
-    )
     return redirect(url_for("notes.detail_note", note_id=note_id))
 
 
