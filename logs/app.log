@@ -1,0 +1,86 @@
+2026-03-02 08:19:30 INFO Démarrage de NotaFrais
+2026-03-02 08:58:00 INFO Création note 1 (Transport) par sophie.garnier@alderan-conseil.fr
+2026-03-03 13:30:14 INFO Création note 2 (Restaurant) par karim.benali@alderan-conseil.fr
+2026-03-04 14:42:59 INFO Création note 3 (Hébergement) par julien.moreau@alderan-conseil.fr
+2026-03-05 12:38:19 INFO Création note 4 (Transport) par thomas.nguyen@alderan-conseil.fr
+2026-03-06 09:52:46 INFO Validation note 1 par julien.moreau@alderan-conseil.fr
+2026-03-09 11:08:33 INFO Validation note 2 par sophie.garnier@alderan-conseil.fr
+2026-03-09 13:30:42 INFO Validation note 4 par sophie.garnier@alderan-conseil.fr
+2026-03-09 17:27:25 INFO Validation note 3 par sophie.garnier@alderan-conseil.fr
+2026-03-09 17:36:33 INFO Création note 5 (Divers) par claire.lefebvre@alderan-conseil.fr
+2026-03-10 09:58:42 INFO Création note 6 (Restaurant) par amandine.dubois@alderan-conseil.fr
+2026-03-11 09:59:27 INFO Refus note 6 par sophie.garnier@alderan-conseil.fr
+2026-03-11 11:12:25 INFO Création note 7 (Transport) par julien.moreau@alderan-conseil.fr
+2026-03-11 16:15:27 INFO Validation note 5 par sophie.garnier@alderan-conseil.fr
+2026-03-12 10:26:49 INFO Création note 8 (Restaurant) par marc.rossi@alderan-conseil.fr
+2026-03-13 18:41:51 INFO Création note 9 (Hébergement) par leila.kaddour@alderan-conseil.fr
+2026-03-16 09:02:12 INFO Validation note 7 par sophie.garnier@alderan-conseil.fr
+2026-03-16 12:26:04 INFO Création note 10 (Divers) par sophie.garnier@alderan-conseil.fr
+2026-03-16 15:45:33 INFO Validation note 8 par sophie.garnier@alderan-conseil.fr
+2026-03-17 09:47:29 INFO Validation note 9 par sophie.garnier@alderan-conseil.fr
+2026-03-17 12:28:19 INFO Validation note 10 par julien.moreau@alderan-conseil.fr
+2026-03-18 15:43:43 INFO Création note 11 (Restaurant) par thomas.nguyen@alderan-conseil.fr
+2026-03-19 13:55:23 INFO Création note 12 (Transport) par karim.benali@alderan-conseil.fr
+2026-03-23 08:15:12 INFO Démarrage de NotaFrais
+2026-03-23 11:00:29 INFO Création note 13 (Transport) par amandine.dubois@alderan-conseil.fr
+2026-03-23 11:53:33 INFO Validation note 12 par sophie.garnier@alderan-conseil.fr
+2026-03-23 12:52:56 INFO Refus note 11 par sophie.garnier@alderan-conseil.fr
+2026-03-25 15:28:28 INFO Création note 14 (Restaurant) par claire.lefebvre@alderan-conseil.fr
+2026-03-27 17:36:46 INFO Validation note 13 par sophie.garnier@alderan-conseil.fr
+2026-03-30 16:21:44 INFO Validation note 14 par sophie.garnier@alderan-conseil.fr
+2026-03-30 16:36:58 INFO Création note 15 (Divers) par leila.kaddour@alderan-conseil.fr
+2026-03-31 12:18:42 INFO Validation note 15 par sophie.garnier@alderan-conseil.fr
+2026-04-01 18:28:10 INFO Création note 16 (Transport) par julien.moreau@alderan-conseil.fr
+2026-04-02 13:40:49 INFO Validation note 16 par sophie.garnier@alderan-conseil.fr
+2026-04-02 16:17:10 INFO Création note 18 (Hébergement) par sophie.garnier@alderan-conseil.fr
+2026-04-06 12:20:06 INFO Création note 19 (Restaurant) par thomas.nguyen@alderan-conseil.fr
+2026-04-06 14:53:01 INFO Validation note 18 par julien.moreau@alderan-conseil.fr
+2026-04-07 08:10:16 INFO Démarrage de NotaFrais
+2026-04-07 11:46:53 INFO Création note 20 (Transport) par marc.rossi@alderan-conseil.fr
+2026-04-07 12:20:46 INFO Validation note 19 par sophie.garnier@alderan-conseil.fr
+2026-04-08 11:37:49 INFO Création note 17 (Restaurant) par karim.benali@alderan-conseil.fr
+2026-04-09 11:01:26 INFO Création note 21 (Divers) par claire.lefebvre@alderan-conseil.fr
+2026-04-10 15:40:09 INFO Validation note 20 par sophie.garnier@alderan-conseil.fr
+2026-04-10 17:12:17 INFO Création note 22 (Restaurant) par amandine.dubois@alderan-conseil.fr
+2026-04-13 11:53:23 INFO Validation note 17 par sophie.garnier@alderan-conseil.fr
+2026-04-13 14:26:50 INFO Validation note 22 par sophie.garnier@alderan-conseil.fr
+2026-04-13 16:14:05 INFO Refus note 21 par sophie.garnier@alderan-conseil.fr
+2026-04-14 15:56:31 INFO Création note 23 (Hébergement) par leila.kaddour@alderan-conseil.fr
+2026-04-15 09:30:33 INFO Création note 24 (Restaurant) par julien.moreau@alderan-conseil.fr
+2026-04-16 10:02:41 INFO Validation note 23 par sophie.garnier@alderan-conseil.fr
+2026-04-16 10:02:41 DEBUG Session eyJ1dGlsaXNhdGV1ciI6InNvcGhpZS5nYXJuaWVyQGFsZGVyYW4tY29uc2VpbC5mciIsIl9wZXJtYW5lbnQiOnRydWV9.aB3xKw.Zt4qPnH8mYvR2cLdWkQ9sT1uGfE pour sophie.garnier@alderan-conseil.fr
+2026-04-16 18:31:46 INFO Création note 25 (Transport) par sophie.garnier@alderan-conseil.fr
+2026-04-17 09:41:05 INFO Validation note 24 par sophie.garnier@alderan-conseil.fr
+2026-04-17 13:21:01 INFO Création note 26 (Divers) par karim.benali@alderan-conseil.fr
+2026-04-21 12:16:59 INFO Création note 27 (Transport) par thomas.nguyen@alderan-conseil.fr
+2026-04-21 14:20:36 INFO Validation note 25 par julien.moreau@alderan-conseil.fr
+2026-04-22 10:48:24 INFO Validation note 27 par sophie.garnier@alderan-conseil.fr
+2026-04-22 13:20:14 INFO Validation note 26 par sophie.garnier@alderan-conseil.fr
+2026-04-22 13:57:44 INFO Création note 28 (Restaurant) par marc.rossi@alderan-conseil.fr
+2026-04-23 18:09:25 INFO Création note 29 (Hébergement) par claire.lefebvre@alderan-conseil.fr
+2026-04-27 11:19:16 INFO Validation note 29 par sophie.garnier@alderan-conseil.fr
+2026-04-27 17:34:59 INFO Création note 30 (Restaurant) par amandine.dubois@alderan-conseil.fr
+2026-04-29 17:01:24 INFO Création note 31 (Transport) par leila.kaddour@alderan-conseil.fr
+2026-05-04 08:13:03 INFO Démarrage de NotaFrais
+2026-05-04 10:44:30 INFO Création note 32 (Restaurant) par sophie.garnier@alderan-conseil.fr
+2026-05-04 15:55:01 INFO Refus note 30 par sophie.garnier@alderan-conseil.fr
+2026-05-04 16:46:22 INFO Validation note 31 par sophie.garnier@alderan-conseil.fr
+2026-05-05 08:10:30 INFO Création note 33 (Transport) par julien.moreau@alderan-conseil.fr
+2026-05-06 08:03:26 INFO Création note 34 (Hébergement) par karim.benali@alderan-conseil.fr
+2026-05-07 13:49:08 INFO Création note 35 (Divers) par thomas.nguyen@alderan-conseil.fr
+2026-05-08 13:09:25 INFO Validation note 32 par julien.moreau@alderan-conseil.fr
+2026-05-11 10:11:14 INFO Validation note 33 par sophie.garnier@alderan-conseil.fr
+2026-05-11 12:29:53 INFO Refus note 35 par sophie.garnier@alderan-conseil.fr
+2026-05-11 15:18:23 INFO Création note 36 (Restaurant) par marc.rossi@alderan-conseil.fr
+2026-05-12 13:56:34 INFO Création note 37 (Transport) par claire.lefebvre@alderan-conseil.fr
+2026-05-13 08:01:09 INFO Création note 38 (Restaurant) par amandine.dubois@alderan-conseil.fr
+2026-05-18 10:33:27 INFO Validation note 36 par sophie.garnier@alderan-conseil.fr
+2026-05-18 16:44:07 INFO Validation note 37 par sophie.garnier@alderan-conseil.fr
+2026-05-18 17:08:10 INFO Création note 39 (Divers) par leila.kaddour@alderan-conseil.fr
+2026-05-19 09:32:13 INFO Création note 40 (Hébergement) par julien.moreau@alderan-conseil.fr
+2026-05-20 16:08:06 INFO Création note 41 (Transport) par sophie.garnier@alderan-conseil.fr
+2026-05-21 08:16:34 INFO Création note 42 (Restaurant) par karim.benali@alderan-conseil.fr
+2026-05-25 09:50:59 INFO Création note 43 (Transport) par thomas.nguyen@alderan-conseil.fr
+2026-05-25 11:40:25 INFO Validation note 41 par julien.moreau@alderan-conseil.fr
+2026-05-26 18:38:11 INFO Création note 44 (Hébergement) par marc.rossi@alderan-conseil.fr
+2026-05-28 10:15:07 INFO Création note 45 (Restaurant) par amandine.dubois@alderan-conseil.fr

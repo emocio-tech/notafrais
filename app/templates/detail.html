@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block contenu %}
+<h1>Note #{{ note['id'] }}</h1>
+<table>
+  <tr><th>Employé</th><td>{{ note['prenom'] }} {{ note['nom'] }} ({{ note['email'] }})</td></tr>
+  <tr><th>Date</th><td>{{ note['date_note']|date_fr }}</td></tr>
+  <tr><th>Catégorie</th><td>{{ note['categorie'] }}</td></tr>
+  <tr><th>Libellé</th><td>{{ note['libelle'] }}</td></tr>
+  <tr><th>Montant HT</th><td>{{ '%.2f'|format(note['montant_ht']) }} €</td></tr>
+  <tr><th>TVA</th><td>{{ '%.2f'|format(note['tva']) }} €</td></tr>
+  <tr><th>Montant TTC</th><td>{{ '%.2f'|format(note['ttc']) }} €</td></tr>
+  <tr><th>Statut</th><td>{{ note['statut'] }}</td></tr>
+</table>
+{% if note['statut'] == 'SOUMISE' %}
+<form method="post" action="{{ url_for('notes.changer_statut', note_id=note['id']) }}">
+  <button name="statut" value="VALIDEE">Valider</button>
+  <button name="statut" value="REFUSEE">Refuser</button>
+</form>
+{% endif %}
+{% endblock %}

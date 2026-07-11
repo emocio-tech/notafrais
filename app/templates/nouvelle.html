@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block contenu %}
+<h1>Nouvelle note de frais</h1>
+{% if erreur %}<p style="color: #a00;">{{ erreur }}</p>{% endif %}
+<form method="post">
+  <p><label>Employé
+    <select name="employe_id">
+      {% for e in employes %}<option value="{{ e['id'] }}">{{ e['prenom'] }} {{ e['nom'] }}</option>{% endfor %}
+    </select></label></p>
+  <p><label>Date <input type="date" name="date_note" required></label></p>
+  <p><label>Catégorie
+    <select name="categorie">
+      {% for c in categories %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
+    </select></label></p>
+  <p><label>Libellé <input name="libelle" required></label></p>
+  <p><label>Montant HT <input name="montant_ht" required></label><br>
+    <small>Rappel : les frais de repas sont plafonnés à 25 € (note interne 2023).</small></p>
+  <p><button type="submit">Enregistrer</button></p>
+</form>
+{% endblock %}
