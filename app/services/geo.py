@@ -4,17 +4,19 @@ import os
 import urllib.parse
 import urllib.request
 
+from app.erreurs import CleApiManquante
+
 GEOCODE_URL = "https://api.openrouteservice.org/geocode/search"
 DIRECTIONS_URL = "https://api.openrouteservice.org/v2/directions/driving-car"
 
 INDEMNITE_PAR_KM = 0.529
 
 
-class CleApiManquante(Exception):
-    """Levée quand la clé d'API n'est pas configurée dans l'environnement."""
-
-
 def _recuperer_cle():
+    """Retourne la clé d'API lue dans l'environnement.
+
+    Lève : CleApiManquante.
+    """
     cle = os.environ.get("GEO_API_KEY")
     if not cle:
         raise CleApiManquante("variable d'environnement GEO_API_KEY absente")
