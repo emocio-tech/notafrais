@@ -1,7 +1,7 @@
 import pytest
 
-from app import models
-from app.models import Statut
+from app import db
+from app.db import Statut
 
 pytestmark = pytest.mark.skip(reason="Spécification à implémenter — supprimer cette ligne pour activer")
 
@@ -13,7 +13,7 @@ def test_retrait_note_soumise(client, app):
     reponse = client.post(f"/notes/{NOTE_SOUMISE}/retrait")
     assert reponse.status_code == 200
     with app.app_context():
-        note = models.get_note(NOTE_SOUMISE)
+        note = db.recuperer_note(NOTE_SOUMISE)
     assert note["statut"] == "RETIREE"
 
 
@@ -21,7 +21,7 @@ def test_retrait_note_validee_refuse(client, app):
     reponse = client.post(f"/notes/{NOTE_VALIDEE}/retrait")
     assert reponse.status_code == 409
     with app.app_context():
-        note = models.get_note(NOTE_VALIDEE)
+        note = db.recuperer_note(NOTE_VALIDEE)
     assert note["statut"] == Statut.VALIDEE
 
 

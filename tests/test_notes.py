@@ -1,5 +1,5 @@
-from app import models
-from app.models import Statut
+from app import db
+from app.db import Statut
 
 
 def test_page_liste_notes(client):
@@ -82,5 +82,5 @@ def test_changement_statut(client, app):
     reponse = client.post("/note/28/statut", data={"statut": "VALIDEE"})
     assert reponse.status_code == 302
     with app.app_context():
-        note = models.get_note(28)
+        note = db.recuperer_note(28)
     assert note["statut"] == Statut.VALIDEE

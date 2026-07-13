@@ -11,9 +11,9 @@ def create_app(test_config=None):
     if test_config:
         app.config.update(test_config)
 
-    from app import models
+    from app import db
 
-    models.init_app(app)
+    db.init_app(app)
 
     from app.routes import notes, reports
 

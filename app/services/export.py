@@ -2,7 +2,8 @@
 import csv
 import io
 
-from app import models
+from app import db
+from app.db import Statut
 from app.services.tva import calcule_ttc, montant_tva
 
 COLONNES = [
@@ -16,8 +17,8 @@ def genere_csv(annee, mois):
     tampon = io.StringIO()
     writer = csv.writer(tampon, delimiter=";")
     writer.writerow(COLONNES)
-    for note in models.notes_du_mois(annee, mois):
-        if note["statut"] == models.Statut.VALIDEE:
+    for note in db.lister_notes_mois(annee, mois):
+        if note["statut"] == Statut.VALIDEE:
             writer.writerow([
                 note["id"],
                 note["date_note"],

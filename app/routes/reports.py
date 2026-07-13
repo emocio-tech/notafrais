@@ -1,9 +1,8 @@
 """Export CSV et rapport mensuel."""
 from flask import Blueprint, Response, render_template
 
-from app import models
 from app.services.export import genere_csv
-from app.services.tva import calcule_ttc
+from app.services.rapports import calculer_totaux_mois
 from app.utils.dates import libelle_mois
 
 bp = Blueprint("reports", __name__)
@@ -23,18 +22,7 @@ def export_csv(annee, mois):
 
 @bp.route("/rapports/<int:annee>/<int:mois>")
 def rapport_mensuel(annee, mois):
-    """Rapport mensuel : total TTC des notes validées, par employé."""
-    totaux = {}
-    for note in models.notes_du_mois(annee, mois):
-        if note["statut"] == models.Statut.VALIDEE:
-            cle = (note["nom"], note["prenom"])
-            totaux[cle] = totaux.get(cle, 0) + calcule_ttc(
-                note["montant_ht"], note["categorie"]
-            )
-    lignes = [
-        {"nom": nom, "prenom": prenom, "total_ttc": round(total, 2)}
-        for (nom, prenom), total in sorted(totaux.items())
-    ]
+    lignes = calculer_totaux_mois(annee, mois)
     return render_template(
         "rapport.html",
         lignes=lignes,

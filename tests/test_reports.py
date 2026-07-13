@@ -1,5 +1,5 @@
-from app import models
-from app.models import Statut
+from app import db
+from app.db import Statut
 from app.services.tva import calcule_ttc
 
 ANNEE = 2026
@@ -14,7 +14,7 @@ def test_rapport_mensuel_par_employe(client, app):
     with app.app_context():
         notes = [
             n
-            for n in models.notes_du_mois(ANNEE, MOIS)
+            for n in db.lister_notes_mois(ANNEE, MOIS)
             if n["statut"] == Statut.VALIDEE
         ]
     totaux = {}

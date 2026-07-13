@@ -1,4 +1,4 @@
-"""Accès aux données (SQLite)."""
+"""Accès centralisé à la base SQLite de NotaFrais."""
 import sqlite3
 from enum import Enum
 from pathlib import Path
@@ -19,7 +19,8 @@ class Statut(str, Enum):
 SEED_SQL = Path(__file__).resolve().parent.parent / "scripts" / "seed.sql"
 
 
-def get_db():
+def recuperer_connexion():
+    """Retourne la connexion SQLite du contexte applicatif courant."""
     if "db" not in g:
         g.db = sqlite3.connect(current_app.config["DATABASE"])
         g.db.row_factory = sqlite3.Row
@@ -27,15 +28,16 @@ def get_db():
     return g.db
 
 
-def close_db(e=None):
+def fermer_connexion(e=None):
+    """Ferme la connexion SQLite du contexte applicatif courant."""
     db = g.pop("db", None)
     if db is not None:
         db.close()
 
 
 def init_app(app):
-    """Crée et peuple la base au premier lancement."""
-    app.teardown_appcontext(close_db)
+    """Branche la gestion de connexion et peuple la base au premier lancement."""
+    app.teardown_appcontext(fermer_connexion)
     db_path = Path(app.config["DATABASE"])
     if not db_path.exists():
         conn = sqlite3.connect(db_path)
@@ -45,13 +47,15 @@ def init_app(app):
 
 
 def lister_employes():
-    db = get_db()
-    return db.execute("SELECT * FROM employes ORDER BY nom").fetchall()
+    """Liste les employés triés par nom."""
+    return recuperer_connexion().execute(
+        "SELECT * FROM employes ORDER BY nom"
+    ).fetchall()
 
 
-def get_note(note_id):
-    db = get_db()
-    return db.execute(
+def recuperer_note(note_id):
+    """Retourne une note et les informations de son employé, ou None si absente."""
+    return recuperer_connexion().execute(
         "SELECT n.*, e.nom, e.prenom, e.email"
         " FROM notes_frais n JOIN employes e ON e.id = n.employe_id"
         " WHERE n.id = ?",
@@ -76,13 +80,13 @@ def lister_notes(employe_id=None, mois=None, statut=None):
         requete += " AND n.statut = ?"
         params.append(statut)
     requete += " ORDER BY n.date_note DESC, n.id DESC LIMIT 200"
-    return get_db().execute(requete, params).fetchall()
+    return recuperer_connexion().execute(requete, params).fetchall()
 
 
-def notes_du_mois(annee, mois):
-    """Notes du mois avec les informations employé (export et rapport)."""
+def lister_notes_mois(annee, mois):
+    """Liste les notes du mois avec les informations employé (export et rapport)."""
     debut, fin = mois_bornes(annee, mois)
-    return get_db().execute(
+    return recuperer_connexion().execute(
         "SELECT n.*, e.nom, e.prenom, e.email, e.iban FROM notes_frais n"
         " JOIN employes e ON e.id = n.employe_id"
         " WHERE n.date_note BETWEEN ? AND ? ORDER BY n.date_note, n.id",
@@ -90,17 +94,9 @@ def notes_du_mois(annee, mois):
     ).fetchall()
 
 
-def get_notes_by_employe(employe_id):
-    db = get_db()
-    return db.execute(
-        "SELECT * FROM notes_frais WHERE employe_id = ? ORDER BY date_note",
-        (employe_id,),
-    ).fetchall()
-
-
-def creer_note(employe_id, date_note, categorie, libelle, montant_ht):
-    """Enregistre une nouvelle note de frais au statut initial."""
-    db = get_db()
+def enregistrer_note(employe_id, date_note, categorie, libelle, montant_ht):
+    """Insère une nouvelle note de frais au statut initial et retourne son id."""
+    db = recuperer_connexion()
     cur = db.execute(
         "INSERT INTO notes_frais (employe_id, date_note, categorie, libelle, montant_ht, statut)"
         " VALUES (?, ?, ?, ?, ?, ?)",
@@ -110,7 +106,8 @@ def creer_note(employe_id, date_note, categorie, libelle, montant_ht):
     return cur.lastrowid
 
 
-def changer_statut(note_id, statut):
-    db = get_db()
+def changer_statut_note(note_id, statut):
+    """Met à jour le statut d'une note de frais."""
+    db = recuperer_connexion()
     db.execute("UPDATE notes_frais SET statut = ? WHERE id = ?", (statut, note_id))
     db.commit()
