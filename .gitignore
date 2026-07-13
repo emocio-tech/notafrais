@@ -1,0 +1,12 @@
+target/
+*.class
+.idea/
+*.iml
+notafrais.db
+.DS_Store
+
+# Configuration de production (secrets hors dépôt)
+src/main/resources/application-prod.properties
+
+# Exports de données (peuvent contenir des données personnelles)
+data/
