@@ -1,5 +1,7 @@
-package fr.alderanconseil.notafrais.modeles;
+package fr.alderanconseil.notafrais.bdd;
 
+import fr.alderanconseil.notafrais.modeles.Note;
+import fr.alderanconseil.notafrais.modeles.Statut;
 import fr.alderanconseil.notafrais.utils.Dates;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
@@ -15,14 +17,10 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * Accès aux données des notes de frais (SQLite via JdbcTemplate).
+ * Centralise tous les accès à la base SQLite via JdbcTemplate.
  */
 @Repository
-public class Notes {
-
-    public record Note(long id, long employeId, String employe, String date, String categorie,
-                       String libelle, double montantHt, String statut) {
-    }
+public class BaseDonnees {
 
     private static final String SELECT = """
             SELECT n.id, n.employe_id, e.prenom || ' ' || e.nom AS employe,
@@ -37,14 +35,32 @@ public class Notes {
 
     private final JdbcTemplate jdbc;
 
-    public Notes(JdbcTemplate jdbc) {
+    public BaseDonnees(JdbcTemplate jdbc) {
         this.jdbc = jdbc;
     }
 
     /**
-     * Liste les notes, avec filtres optionnels : id employé, mois (format yyyy-MM), statut.
+     * Indique si le schéma a déjà été créé (présence de la table des employés).
      */
-    public List<Note> lister(Long employeId, String mois, String statut) {
+    public boolean baseInitialisee() {
+        Integer tables = jdbc.queryForObject(
+                "SELECT count(*) FROM sqlite_master WHERE type = 'table' AND name = 'employes'",
+                Integer.class);
+        return tables != null && tables > 0;
+    }
+
+    /**
+     * Exécute une instruction SQL de création ou de peuplement du schéma.
+     */
+    public void executerInstruction(String sql) {
+        jdbc.execute(sql);
+    }
+
+    /**
+     * Liste les notes, avec filtres optionnels : identifiant d'employé, mois
+     * (format yyyy-MM) et statut.
+     */
+    public List<Note> listerNotes(Long employeId, String mois, String statut) {
         StringBuilder sql = new StringBuilder(SELECT + " WHERE 1=1");
         List<Object> params = new ArrayList<>();
         if (employeId != null) {
@@ -63,24 +79,44 @@ public class Notes {
         return jdbc.query(sql.toString(), LIGNE, params.toArray());
     }
 
-    public Optional<Note> parId(long id) {
-        return jdbc.query(SELECT + " WHERE n.id = ?", LIGNE, id).stream().findFirst();
+    /**
+     * Récupère une note par son identifiant, si elle existe.
+     */
+    public Optional<Note> recupererNote(long noteId) {
+        return jdbc.query(SELECT + " WHERE n.id = ?", LIGNE, noteId).stream().findFirst();
     }
 
     /**
-     * Notes d'un mois donné, tous statuts confondus.
+     * Liste les notes d'un mois donné, tous statuts confondus.
      */
-    public List<Note> notesDuMois(int annee, int mois) {
+    public List<Note> listerNotesDuMois(int annee, int mois) {
         return jdbc.query(SELECT + " WHERE n.date_note LIKE ? ORDER BY n.date_note, n.id",
                 LIGNE, Dates.moisIso(annee, mois) + "%");
     }
 
-    public List<Note> getNotesByEmploye(long employeId) {
-        return jdbc.query(SELECT + " WHERE n.employe_id = ? ORDER BY n.date_note DESC", LIGNE, employeId);
+    /**
+     * Liste les notes d'un employé sur un mois donné, tous statuts confondus.
+     */
+    public List<Note> listerNotesEmploye(long employeId, int annee, int mois) {
+        return jdbc.query(
+                SELECT + " WHERE n.employe_id = ? AND n.date_note LIKE ? ORDER BY n.date_note, n.id",
+                LIGNE, employeId, Dates.moisIso(annee, mois) + "%");
     }
 
-    // TODO gérer les devises (demande de Karim 2023)
-    public long creer(long employeId, String date, String categorie, String libelle, double montantHt) {
+    /**
+     * Indique si un employé existe pour l'identifiant donné.
+     */
+    public boolean employeExiste(long employeId) {
+        Integer nombre = jdbc.queryForObject(
+                "SELECT count(*) FROM employes WHERE id = ?", Integer.class, employeId);
+        return nombre != null && nombre > 0;
+    }
+
+    /**
+     * Enregistre une nouvelle note au statut SOUMISE et renvoie son identifiant.
+     */
+    public long enregistrerNote(long employeId, String date, String categorie,
+                                String libelle, double montantHt) {
         KeyHolder cles = new GeneratedKeyHolder();
         jdbc.update(con -> {
             PreparedStatement ps = con.prepareStatement(
@@ -98,14 +134,17 @@ public class Notes {
         return cles.getKey().longValue();
     }
 
-    public void changerStatut(long id, String statut) {
-        jdbc.update("UPDATE notes SET statut = ? WHERE id = ?", statut, id);
+    /**
+     * Modifie le statut d'une note.
+     */
+    public void changerStatutNote(long noteId, String statut) {
+        jdbc.update("UPDATE notes SET statut = ? WHERE id = ?", statut, noteId);
     }
 
     /**
-     * Id et nom complet des employés, pour les formulaires.
+     * Liste l'identifiant et le nom complet des employés, pour les formulaires.
      */
-    public List<Map<String, Object>> employes() {
+    public List<Map<String, Object>> listerEmployes() {
         return jdbc.queryForList("SELECT id, prenom || ' ' || nom AS libelle FROM employes ORDER BY libelle");
     }
 }

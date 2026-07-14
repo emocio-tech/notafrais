@@ -1,6 +1,7 @@
 package fr.alderanconseil.notafrais.services;
 
-import fr.alderanconseil.notafrais.modeles.Notes;
+import fr.alderanconseil.notafrais.bdd.BaseDonnees;
+import fr.alderanconseil.notafrais.modeles.Note;
 import fr.alderanconseil.notafrais.modeles.Statut;
 import org.springframework.stereotype.Service;
 
@@ -14,22 +15,22 @@ public class ServiceExport {
 
     private static final String ENTETE = "id;date;employe;categorie;libelle;montant_ht;tva;ttc";
 
-    private final Notes notes;
+    private final BaseDonnees bdd;
 
-    public ServiceExport(Notes notes) {
-        this.notes = notes;
+    public ServiceExport(BaseDonnees bdd) {
+        this.bdd = bdd;
     }
 
     /**
-     * Construit le CSV des notes validées d'un mois donné (séparateur point-virgule).
+     * Génère le CSV des notes validées d'un mois donné (séparateur point-virgule).
      */
-    public String exportMensuel(int annee, int mois) {
+    public String genererExportMensuel(int annee, int mois) {
         StringBuilder csv = new StringBuilder(ENTETE).append('\n');
-        for (Notes.Note note : notes.notesDuMois(annee, mois)) {
+        for (Note note : bdd.listerNotesDuMois(annee, mois)) {
             if (!Statut.VALIDEE.name().equals(note.statut())) {
                 continue;
             }
-            double ttc = ServiceTva.calculeTtc(note.montantHt(), note.categorie());
+            double ttc = ServiceTva.calculerTtc(note.montantHt(), note.categorie());
             double tva = Math.round((ttc - note.montantHt()) * 100) / 100.0;
             csv.append(note.id()).append(';')
                     .append(note.date()).append(';')

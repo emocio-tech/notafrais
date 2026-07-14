@@ -79,7 +79,7 @@ class RetraitTest extends BaseDeTest {
         long id = creerNoteSoumise();
         mvc.perform(post("/notes/" + id + "/retrait"));
 
-        String corps = mvc.perform(get("/notes").param("statut", "SOUMISE"))
+        String corps = mvc.perform(get("/notes").param("status", "SOUMISE"))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
         List<Map<String, Object>> aTraiter = json.readValue(corps, new TypeReference<>() {

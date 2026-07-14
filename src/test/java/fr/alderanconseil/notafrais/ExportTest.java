@@ -53,7 +53,7 @@ class ExportTest extends BaseDeTest {
                 "SELECT categorie, montant_ht FROM notes WHERE date_note LIKE '2026-04%' AND statut = ?",
                 STATUT_VALIDEE);
         for (Map<String, Object> note : validees) {
-            attendu += ServiceTva.calculeTtc(((Number) note.get("montant_ht")).doubleValue(),
+            attendu += ServiceTva.calculerTtc(((Number) note.get("montant_ht")).doubleValue(),
                     (String) note.get("categorie"));
         }
         assertTrue(attendu > 0.0);

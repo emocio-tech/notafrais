@@ -28,7 +28,7 @@ class ReportsTest extends BaseDeTest {
                         + "WHERE n.date_note LIKE '2026-04%' AND n.statut = ?",
                 STATUT_VALIDEE);
         for (Map<String, Object> note : validees) {
-            double ttc = ServiceTva.calculeTtc(((Number) note.get("montant_ht")).doubleValue(),
+            double ttc = ServiceTva.calculerTtc(((Number) note.get("montant_ht")).doubleValue(),
                     (String) note.get("categorie"));
             attendu.merge((String) note.get("employe"), ttc, Double::sum);
         }

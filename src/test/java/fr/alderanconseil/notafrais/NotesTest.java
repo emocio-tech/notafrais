@@ -78,7 +78,7 @@ class NotesTest extends BaseDeTest {
     void filtreParStatut() throws Exception {
         Integer attendues = jdbc.queryForObject(
                 "SELECT count(*) FROM notes WHERE statut = ?", Integer.class, Statut.REFUSEE.name());
-        String corps = mvc.perform(get("/notes").param("statut", Statut.REFUSEE.name()))
+        String corps = mvc.perform(get("/notes").param("status", Statut.REFUSEE.name()))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
         List<Map<String, Object>> lignes = json.readValue(corps, new TypeReference<>() {

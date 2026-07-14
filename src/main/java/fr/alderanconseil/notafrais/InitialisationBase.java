@@ -1,10 +1,10 @@
 package fr.alderanconseil.notafrais;
 
+import fr.alderanconseil.notafrais.bdd.BaseDonnees;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 
 import java.nio.charset.StandardCharsets;
@@ -21,18 +21,15 @@ public class InitialisationBase implements ApplicationRunner {
 
     private static final Logger LOG = LoggerFactory.getLogger(InitialisationBase.class);
 
-    private final JdbcTemplate jdbc;
+    private final BaseDonnees bdd;
 
-    public InitialisationBase(JdbcTemplate jdbc) {
-        this.jdbc = jdbc;
+    public InitialisationBase(BaseDonnees bdd) {
+        this.bdd = bdd;
     }
 
     @Override
     public void run(ApplicationArguments args) throws Exception {
-        Integer tables = jdbc.queryForObject(
-                "SELECT count(*) FROM sqlite_master WHERE type = 'table' AND name = 'employes'",
-                Integer.class);
-        if (tables != null && tables > 0) {
+        if (bdd.baseInitialisee()) {
             return;
         }
         LOG.info("Base vide, initialisation depuis scripts/seed.sql");
@@ -43,7 +40,7 @@ public class InitialisationBase implements ApplicationRunner {
                     .collect(Collectors.joining("\n"))
                     .trim();
             if (!sql.isEmpty()) {
-                jdbc.execute(sql);
+                bdd.executerInstruction(sql);
             }
         }
         LOG.info("Base initialisée");

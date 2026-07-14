@@ -18,9 +18,9 @@ public class ServiceTva {
     static final double TAUX_DEFAUT = 0.20;
 
     /**
-     * Retourne le taux de TVA applicable à une catégorie de note de frais.
+     * Récupère le taux de TVA applicable à une catégorie de note de frais.
      */
-    public static double tauxTva(String categorie) {
+    public static double recupererTauxTva(String categorie) {
         String cle = Normalizer.normalize(categorie, Normalizer.Form.NFD)
                 .replaceAll("\\p{M}", "")
                 .toLowerCase(Locale.ROOT);
@@ -30,8 +30,8 @@ public class ServiceTva {
     /**
      * Calcule le montant TTC (arrondi au centime) à partir du montant HT et de la catégorie.
      */
-    public static double calculeTtc(double montantHt, String categorie) {
-        double ttc = montantHt * (1 + tauxTva(categorie));
+    public static double calculerTtc(double montantHt, String categorie) {
+        double ttc = montantHt * (1 + recupererTauxTva(categorie));
         return Math.round(ttc * 100) / 100.0;
     }
 }

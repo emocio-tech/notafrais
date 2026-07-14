@@ -1,9 +1,9 @@
 package fr.alderanconseil.notafrais.controleurs;
 
-import fr.alderanconseil.notafrais.modeles.Notes;
+import fr.alderanconseil.notafrais.modeles.Note;
 import fr.alderanconseil.notafrais.modeles.Statut;
+import fr.alderanconseil.notafrais.services.ServiceNotes;
 import fr.alderanconseil.notafrais.services.ServiceTva;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -31,13 +31,10 @@ public class ControleurNotes {
 
     private static final List<String> STATUTS = Arrays.stream(Statut.values()).map(Statut::name).toList();
 
-    private final Notes notes;
+    private final ServiceNotes serviceNotes;
 
-    @Value("${notafrais.plafond-repas-eur}")
-    private double plafondRepas;
-
-    public ControleurNotes(Notes notes) {
-        this.notes = notes;
+    public ControleurNotes(ServiceNotes serviceNotes) {
+        this.serviceNotes = serviceNotes;
     }
 
     /**
@@ -46,14 +43,14 @@ public class ControleurNotes {
     @GetMapping({"/", "/notes"})
     public Object liste(@RequestParam(required = false) Long employe,
                         @RequestParam(required = false) String mois,
-                        @RequestParam(required = false) String statut,
+                        @RequestParam(name = "status", required = false) String statut,
                         @RequestHeader(value = "Accept", required = false) String accept,
                         Model model) {
-        List<Map<String, Object>> lignes = notes.lister(employe, mois, statut)
+        List<Map<String, Object>> lignes = serviceNotes.listerNotes(employe, mois, statut)
                 .stream().map(this::enJson).toList();
         if (accept != null && accept.contains("text/html")) {
             model.addAttribute("notes", lignes);
-            model.addAttribute("employes", notes.employes());
+            model.addAttribute("employes", serviceNotes.listerEmployes());
             model.addAttribute("statuts", STATUTS);
             return "liste";
         }
@@ -62,7 +59,7 @@ public class ControleurNotes {
 
     @GetMapping("/notes/nouvelle")
     public String nouvelle(Model model) {
-        model.addAttribute("employes", notes.employes());
+        model.addAttribute("employes", serviceNotes.listerEmployes());
         return "nouvelle";
     }
 
@@ -73,7 +70,7 @@ public class ControleurNotes {
     public Object detail(@PathVariable long id,
                          @RequestHeader(value = "Accept", required = false) String accept,
                          Model model) {
-        Optional<Notes.Note> note = notes.parId(id);
+        Optional<Note> note = serviceNotes.recupererNote(id);
         if (note.isEmpty()) {
             return ResponseEntity.notFound().build();
         }
@@ -93,14 +90,15 @@ public class ControleurNotes {
     public String creerDepuisFormulaire(@RequestParam long employeId, @RequestParam String date,
                                         @RequestParam String categorie, @RequestParam String libelle,
                                         @RequestParam double montantHt, Model model) {
-        if ("Restaurant".equals(categorie) && ServiceTva.calculeTtc(montantHt, categorie) > plafondRepas) {
+        if (serviceNotes.depassePlafondRepas(categorie, montantHt)) {
             model.addAttribute("erreur",
                     String.format(java.util.Locale.FRENCH,
-                            "Le montant dépasse le plafond repas (%.2f €).", plafondRepas));
-            model.addAttribute("employes", notes.employes());
+                            "Le montant dépasse le plafond repas (%.2f €).",
+                            serviceNotes.recupererPlafondRepas()));
+            model.addAttribute("employes", serviceNotes.listerEmployes());
             return "nouvelle";
         }
-        long id = notes.creer(employeId, date, categorie, libelle, montantHt);
+        long id = serviceNotes.enregistrerNote(employeId, date, categorie, libelle, montantHt);
         return "redirect:/notes/" + id;
     }
 
@@ -110,7 +108,7 @@ public class ControleurNotes {
     @PostMapping(value = "/notes", consumes = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public ResponseEntity<Map<String, Object>> creerDepuisApi(@RequestBody Map<String, Object> corps) {
-        long id = notes.creer(
+        long id = serviceNotes.enregistrerNote(
                 Long.parseLong(corps.get("employeId").toString()),
                 corps.get("date").toString(),
                 corps.get("categorie").toString(),
@@ -121,12 +119,12 @@ public class ControleurNotes {
 
     @PostMapping("/notes/{id}/statut")
     public String changerStatut(@PathVariable long id, @RequestParam String statut) {
-        notes.changerStatut(id, Statut.valueOf(statut).name());
+        serviceNotes.changerStatutNote(id, Statut.valueOf(statut).name());
         return "redirect:/notes/" + id;
     }
 
-    private Map<String, Object> enJson(Notes.Note n) {
-        double ttc = ServiceTva.calculeTtc(n.montantHt(), n.categorie());
+    private Map<String, Object> enJson(Note n) {
+        double ttc = ServiceTva.calculerTtc(n.montantHt(), n.categorie());
         double tva = Math.round((ttc - n.montantHt()) * 100) / 100.0;
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("id", n.id());
