@@ -1,13 +1,15 @@
 package fr.alderanconseil.notafrais.services;
 
 import fr.alderanconseil.notafrais.bdd.BaseDonnees;
+import fr.alderanconseil.notafrais.erreurs.CategorieInvalide;
+import fr.alderanconseil.notafrais.erreurs.NoteIntrouvable;
+import fr.alderanconseil.notafrais.erreurs.PlafondDepasse;
 import fr.alderanconseil.notafrais.modeles.Note;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
 /**
  * Logique métier des notes de frais : consultation, création et suivi du statut.
@@ -32,17 +34,30 @@ public class ServiceNotes {
     }
 
     /**
-     * Récupère une note par son identifiant, si elle existe.
+     * Récupère une note par son identifiant.
+     *
+     * @throws NoteIntrouvable si aucune note ne porte cet identifiant
      */
-    public Optional<Note> recupererNote(long noteId) {
-        return bdd.recupererNote(noteId);
+    public Note recupererNote(long noteId) {
+        return bdd.recupererNote(noteId)
+                .orElseThrow(() -> new NoteIntrouvable("Note " + noteId + " introuvable."));
     }
 
     /**
      * Enregistre une nouvelle note au statut SOUMISE et renvoie son identifiant.
+     *
+     * @throws CategorieInvalide si la catégorie n'est pas reconnue
+     * @throws PlafondDepasse si une note de repas dépasse le plafond autorisé
      */
     public long enregistrerNote(long employeId, String date, String categorie,
                                 String libelle, double montantHt) {
+        if (!ServiceTva.estCategorieConnue(categorie)) {
+            throw new CategorieInvalide("Catégorie inconnue : " + categorie + ".");
+        }
+        if (depassePlafondRepas(categorie, montantHt)) {
+            throw new PlafondDepasse(String.format(java.util.Locale.FRENCH,
+                    "Le montant dépasse le plafond repas (%.2f €).", plafondRepas));
+        }
         return bdd.enregistrerNote(employeId, date, categorie, libelle, montantHt);
     }
 

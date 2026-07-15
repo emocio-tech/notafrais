@@ -21,7 +21,6 @@ import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
 /**
  * Pages HTML et API JSON des notes de frais.
@@ -70,11 +69,7 @@ public class ControleurNotes {
     public Object detail(@PathVariable long id,
                          @RequestHeader(value = "Accept", required = false) String accept,
                          Model model) {
-        Optional<Note> note = serviceNotes.recupererNote(id);
-        if (note.isEmpty()) {
-            return ResponseEntity.notFound().build();
-        }
-        Map<String, Object> corps = enJson(note.get());
+        Map<String, Object> corps = enJson(serviceNotes.recupererNote(id));
         if (accept != null && accept.contains("text/html")) {
             model.addAttribute("note", corps);
             model.addAttribute("statuts", STATUTS);

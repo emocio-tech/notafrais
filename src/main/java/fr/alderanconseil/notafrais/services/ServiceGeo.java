@@ -1,5 +1,6 @@
 package fr.alderanconseil.notafrais.services;
 
+import fr.alderanconseil.notafrais.erreurs.ErreurMetier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -29,15 +30,20 @@ public class ServiceGeo {
             .connectTimeout(Duration.ofSeconds(5))
             .build();
 
-    private String cleApi() {
+    /**
+     * Récupère la clé d'API de géocodage.
+     *
+     * @throws ErreurMetier si la variable d'environnement GEO_API_KEY n'est pas renseignée
+     */
+    private String recupererCleApi() {
         if (cleApi == null || cleApi.isBlank()) {
-            throw new IllegalStateException(
+            throw new ErreurMetier(
                     "Clé d'API de géocodage absente : renseigner la variable d'environnement GEO_API_KEY.");
         }
         return cleApi;
     }
 
-    private String appel(String url) throws Exception {
+    private String appeler(String url) throws Exception {
         HttpRequest requete = HttpRequest.newBuilder(URI.create(url))
                 .timeout(Duration.ofSeconds(5))
                 .GET()
@@ -50,23 +56,26 @@ public class ServiceGeo {
      * Géocode une adresse et renvoie la réponse brute de l'API.
      */
     public String geocoder(String adresse) throws Exception {
-        String params = "api_key=" + cleApi()
+        String params = "api_key=" + recupererCleApi()
                 + "&text=" + URLEncoder.encode(adresse, StandardCharsets.UTF_8)
                 + "&boundary.country=FR";
-        return appel(GEOCODE_URL + "?" + params);
+        return appeler(GEOCODE_URL + "?" + params);
     }
 
     /**
-     * Distance routière en kilomètres entre deux couples de coordonnées "lon,lat".
+     * Calcule la distance routière en kilomètres entre deux couples de coordonnées "lon,lat".
      */
-    public double distanceKm(String depart, String arrivee) throws Exception {
-        String params = "api_key=" + cleApi()
+    public double calculerDistanceKm(String depart, String arrivee) throws Exception {
+        String params = "api_key=" + recupererCleApi()
                 + "&start=" + URLEncoder.encode(depart, StandardCharsets.UTF_8)
                 + "&end=" + URLEncoder.encode(arrivee, StandardCharsets.UTF_8);
-        return extraireDistance(appel(DIRECTIONS_URL + "?" + params));
+        return extraireDistance(appeler(DIRECTIONS_URL + "?" + params));
     }
 
-    public double indemniteKm(double distanceKm) {
+    /**
+     * Calcule l'indemnité kilométrique correspondant à une distance donnée.
+     */
+    public double calculerIndemniteKm(double distanceKm) {
         return Math.round(distanceKm * INDEMNITE_PAR_KM * 100) / 100.0;
     }
 

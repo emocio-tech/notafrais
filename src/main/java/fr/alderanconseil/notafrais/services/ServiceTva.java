@@ -17,14 +17,24 @@ public class ServiceTva {
 
     static final double TAUX_DEFAUT = 0.20;
 
+    private static String normaliser(String categorie) {
+        return Normalizer.normalize(categorie, Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "")
+                .toLowerCase(Locale.ROOT);
+    }
+
+    /**
+     * Indique si la catégorie fait partie des catégories de frais connues.
+     */
+    public static boolean estCategorieConnue(String categorie) {
+        return categorie != null && TAUX_TVA.containsKey(normaliser(categorie));
+    }
+
     /**
      * Récupère le taux de TVA applicable à une catégorie de note de frais.
      */
     public static double recupererTauxTva(String categorie) {
-        String cle = Normalizer.normalize(categorie, Normalizer.Form.NFD)
-                .replaceAll("\\p{M}", "")
-                .toLowerCase(Locale.ROOT);
-        return TAUX_TVA.getOrDefault(cle, TAUX_DEFAUT);
+        return TAUX_TVA.getOrDefault(normaliser(categorie), TAUX_DEFAUT);
     }
 
     /**
