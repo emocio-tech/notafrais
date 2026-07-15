@@ -23,24 +23,31 @@ def _recuperer_cle():
     return cle
 
 
-def _appel_api(url):
+def _appeler_api(url):
+    """Appelle l'API distante et retourne la réponse JSON décodée."""
     with urllib.request.urlopen(url, timeout=5) as reponse:
         return json.loads(reponse.read().decode("utf-8"))
 
 
-def geocoder(adresse):
-    """Retourne les coordonnées (lon, lat) d'une adresse."""
+def recuperer_coordonnees(adresse):
+    """Retourne les coordonnées (lon, lat) d'une adresse.
+
+    Lève : CleApiManquante.
+    """
     params = urllib.parse.urlencode(
         {"api_key": _recuperer_cle(), "text": adresse, "boundary.country": "FR"}
     )
-    donnees = _appel_api(f"{GEOCODE_URL}?{params}")
+    donnees = _appeler_api(f"{GEOCODE_URL}?{params}")
     return tuple(donnees["features"][0]["geometry"]["coordinates"])
 
 
-def distance_km(adresse_depart, adresse_arrivee):
-    """Distance routière en kilomètres entre deux adresses."""
-    depart = geocoder(adresse_depart)
-    arrivee = geocoder(adresse_arrivee)
+def calculer_distance_km(adresse_depart, adresse_arrivee):
+    """Calcule la distance routière en kilomètres entre deux adresses.
+
+    Lève : CleApiManquante.
+    """
+    depart = recuperer_coordonnees(adresse_depart)
+    arrivee = recuperer_coordonnees(adresse_arrivee)
     params = urllib.parse.urlencode(
         {
             "api_key": _recuperer_cle(),
@@ -48,10 +55,11 @@ def distance_km(adresse_depart, adresse_arrivee):
             "end": f"{arrivee[0]},{arrivee[1]}",
         }
     )
-    donnees = _appel_api(f"{DIRECTIONS_URL}?{params}")
+    donnees = _appeler_api(f"{DIRECTIONS_URL}?{params}")
     metres = donnees["features"][0]["properties"]["summary"]["distance"]
     return round(metres / 1000, 1)
 
 
-def indemnite_km(distance):
+def calculer_indemnite_km(distance):
+    """Calcule l'indemnité kilométrique correspondant à une distance."""
     return round(distance * INDEMNITE_PAR_KM, 2)

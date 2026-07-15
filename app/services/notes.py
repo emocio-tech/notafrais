@@ -9,7 +9,7 @@ from app.erreurs import (
     PlafondDepasse,
     StatutInvalide,
 )
-from app.services.tva import calcule_ttc, montant_tva
+from app.services.tva import calculer_ttc, calculer_tva
 
 CATEGORIES = ["Restaurant", "Transport", "Hébergement", "Divers"]
 
@@ -19,8 +19,8 @@ STATUTS_DECISION = (Statut.VALIDEE.value, Statut.REFUSEE.value)
 def _completer_montants(note):
     """Complète une note avec ses montants TVA et TTC calculés."""
     complet = dict(note)
-    complet["tva"] = montant_tva(note["montant_ht"], note["categorie"])
-    complet["ttc"] = calcule_ttc(note["montant_ht"], note["categorie"])
+    complet["tva"] = calculer_tva(note["montant_ht"], note["categorie"])
+    complet["ttc"] = calculer_ttc(note["montant_ht"], note["categorie"])
     return complet
 
 
@@ -49,7 +49,7 @@ def valider_nouvelle_note(categorie, montant_ht):
         raise CategorieInvalide(f"catégorie inconnue : {categorie}")
     if (
         categorie == "Restaurant"
-        and calcule_ttc(montant_ht, categorie)
+        and calculer_ttc(montant_ht, categorie)
         > current_app.config["PLAFOND_REPAS_EUR"]
     ):
         raise PlafondDepasse("Le montant dépasse le plafond repas (30,00 €).")

@@ -1,6 +1,6 @@
 from app import db
 from app.db import Statut
-from app.services.tva import calcule_ttc
+from app.services.tva import calculer_ttc
 
 ANNEE = 2026
 MOIS = 4
@@ -21,7 +21,7 @@ def test_rapport_mensuel_par_employe(client, app):
     for n in notes:
         cle = (n["prenom"], n["nom"])
         totaux[cle] = round(
-            totaux.get(cle, 0) + calcule_ttc(n["montant_ht"], n["categorie"]), 2
+            totaux.get(cle, 0) + calculer_ttc(n["montant_ht"], n["categorie"]), 2
         )
     assert totaux, "le jeu de données doit contenir des notes validées"
     html = client.get(f"/rapports/{ANNEE}/{MOIS}").get_data(as_text=True)

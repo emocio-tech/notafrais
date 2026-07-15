@@ -1,7 +1,7 @@
 """Calculs des rapports mensuels."""
 from app import db
 from app.db import Statut
-from app.services.tva import calcule_ttc
+from app.services.tva import calculer_ttc
 
 
 def calculer_totaux_mois(annee, mois):
@@ -10,7 +10,7 @@ def calculer_totaux_mois(annee, mois):
     for note in db.lister_notes_mois(annee, mois):
         if note["statut"] == Statut.VALIDEE:
             cle = (note["nom"], note["prenom"])
-            totaux[cle] = totaux.get(cle, 0) + calcule_ttc(
+            totaux[cle] = totaux.get(cle, 0) + calculer_ttc(
                 note["montant_ht"], note["categorie"]
             )
     return [

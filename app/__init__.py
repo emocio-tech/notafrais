@@ -30,7 +30,7 @@ def create_app(test_config=None):
 
     @app.route("/ping")
     def ping():
-        return {"status": "ok"}
+        return {"etat": "ok"}
 
     return app
 

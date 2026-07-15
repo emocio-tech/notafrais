@@ -11,21 +11,22 @@ TAUX_TVA = {
 TAUX_DEFAUT = 0.20
 
 
-def _normalise_categorie(categorie):
+def _normaliser_categorie(categorie):
     """Ramène la catégorie en minuscules sans accents (ticket #347)."""
     decompose = unicodedata.normalize("NFD", categorie.lower())
     return "".join(c for c in decompose if not unicodedata.combining(c))
 
 
-def taux_tva(categorie):
+def recuperer_taux_tva(categorie):
     """Retourne le taux de TVA applicable à une catégorie de frais."""
-    return TAUX_TVA.get(_normalise_categorie(categorie), TAUX_DEFAUT)
+    return TAUX_TVA.get(_normaliser_categorie(categorie), TAUX_DEFAUT)
 
 
-def montant_tva(montant_ht, categorie):
-    return round(montant_ht * taux_tva(categorie), 2)
+def calculer_tva(montant_ht, categorie):
+    """Calcule le montant de TVA à partir du montant HT et de la catégorie."""
+    return round(montant_ht * recuperer_taux_tva(categorie), 2)
 
 
-def calcule_ttc(montant_ht, categorie):
+def calculer_ttc(montant_ht, categorie):
     """Calcule le montant TTC à partir du montant HT et de la catégorie."""
-    return round(montant_ht * (1 + taux_tva(categorie)), 2)
+    return round(montant_ht * (1 + recuperer_taux_tva(categorie)), 2)

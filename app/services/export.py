@@ -4,7 +4,7 @@ import io
 
 from app import db
 from app.db import Statut
-from app.services.tva import calcule_ttc, montant_tva
+from app.services.tva import calculer_ttc, calculer_tva
 
 COLONNES = [
     "id", "date", "nom", "prenom", "email", "iban",
@@ -12,7 +12,7 @@ COLONNES = [
 ]
 
 
-def genere_csv(annee, mois):
+def generer_csv(annee, mois):
     """Génère le CSV des notes validées du mois (séparateur ; pour la compta)."""
     tampon = io.StringIO()
     writer = csv.writer(tampon, delimiter=";")
@@ -29,7 +29,7 @@ def genere_csv(annee, mois):
                 note["categorie"],
                 note["libelle"],
                 f"{note['montant_ht']:.2f}",
-                f"{montant_tva(note['montant_ht'], note['categorie']):.2f}",
-                f"{calcule_ttc(note['montant_ht'], note['categorie']):.2f}",
+                f"{calculer_tva(note['montant_ht'], note['categorie']):.2f}",
+                f"{calculer_ttc(note['montant_ht'], note['categorie']):.2f}",
             ])
     return tampon.getvalue()
