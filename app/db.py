@@ -22,7 +22,8 @@ SEED_SQL = Path(__file__).resolve().parent.parent / "scripts" / "seed.sql"
 def recuperer_connexion():
     """Retourne la connexion SQLite du contexte applicatif courant."""
     if "db" not in g:
-        g.db = sqlite3.connect(current_app.config["DATABASE"])
+        chemin = current_app.config["DATABASE"]
+        g.db = sqlite3.connect(chemin, uri=chemin.startswith("file:"))
         g.db.row_factory = sqlite3.Row
         g.db.execute("PRAGMA foreign_keys = ON")
     return g.db
@@ -38,6 +39,8 @@ def fermer_connexion(e=None):
 def init_app(app):
     """Branche la gestion de connexion et peuple la base au premier lancement."""
     app.teardown_appcontext(fermer_connexion)
+    if app.testing:
+        return
     db_path = Path(app.config["DATABASE"])
     if not db_path.exists():
         conn = sqlite3.connect(db_path)

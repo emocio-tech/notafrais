@@ -1,86 +1,102 @@
+"""Tests des pages et de l'API des notes de frais."""
 from app import db
 from app.db import Statut
+from tests.fixtures import base_test, client, note_restaurant, note_transport
 
 
-def test_page_liste_notes(client):
+def test_lister_notes_page_accueil(client):
+    # Préparation : la base de test peuplée suffit.
+    # Action
     reponse = client.get("/")
+    # Vérification
     assert reponse.status_code == 200
     assert "Notes de frais" in reponse.get_data(as_text=True)
 
 
-def test_page_detail_note(client):
-    reponse = client.get("/note/17")
+def test_recuperer_note_page_detail(client):
+    # Préparation : la note 1 (Déjeuner client) existe dans le jeu de test.
+    # Action
+    reponse = client.get("/note/1")
+    # Vérification
     assert reponse.status_code == 200
     assert "Déjeuner client" in reponse.get_data(as_text=True)
 
 
-def test_api_liste_notes(client):
+def test_lister_notes_api_jeu_complet(client):
+    # Préparation : le jeu de test contient 8 notes.
+    # Action
     reponse = client.get("/notes")
+    # Vérification
     assert reponse.status_code == 200
-    assert len(reponse.get_json()) == 45
+    assert len(reponse.get_json()) == 8
 
 
-def test_api_detail_note(client):
-    donnees = client.get("/notes/17").get_json()
+def test_recuperer_note_api_detail(client):
+    # Préparation : la note 1 est un Restaurant à 45,00 € HT.
+    # Action
+    donnees = client.get("/notes/1").get_json()
+    # Vérification
     assert donnees["categorie"] == "Restaurant"
     assert donnees["montant_ht"] == 45.0
-    assert "tva" in donnees
-    assert "ttc" in donnees
+    assert donnees["tva"] == 4.50
+    assert donnees["ttc"] == 49.50
 
 
-def test_api_note_inconnue(client):
-    assert client.get("/notes/9999").status_code == 404
+def test_recuperer_note_api_inconnue(client):
+    # Préparation : aucune note ne porte l'identifiant 9999.
+    # Action
+    reponse = client.get("/notes/9999")
+    # Vérification
+    assert reponse.status_code == 404
 
 
-def test_api_creation_note(client):
-    reponse = client.post(
-        "/notes",
-        json={
-            "employe_id": 2,
-            "date_note": "2026-05-27",
-            "categorie": "Transport",
-            "libelle": "Taxi gare Montparnasse",
-            "montant_ht": 24.50,
-        },
-    )
+def test_enregistrer_note_api_creation(client, note_transport):
+    # Préparation
+    donnees_envoi = note_transport
+    # Action
+    reponse = client.post("/notes", json=donnees_envoi)
+    # Vérification
     assert reponse.status_code == 201
     donnees = reponse.get_json()
     assert donnees["statut"] == Statut.SOUMISE
     assert donnees["libelle"] == "Taxi gare Montparnasse"
 
 
-def test_creation_note_formulaire(client):
-    reponse = client.post(
-        "/note/nouvelle",
-        data={
-            "employe_id": "4",
-            "date_note": "2026-05-28",
-            "categorie": "Restaurant",
-            "libelle": "Déjeuner point mission",
-            "montant_ht": "21,80",
-        },
-    )
+def test_enregistrer_note_formulaire(client, note_restaurant):
+    # Préparation : montant saisi à la française, sous le plafond repas.
+    formulaire = dict(note_restaurant, montant_ht="21,80")
+    # Action
+    reponse = client.post("/note/nouvelle", data=formulaire)
+    # Vérification
     assert reponse.status_code == 302
 
 
-def test_creation_note_repas_au_dela_du_plafond(client):
-    reponse = client.post(
-        "/note/nouvelle",
-        data={
-            "employe_id": "4",
-            "date_note": "2026-06-04",
-            "categorie": "Restaurant",
-            "libelle": "Dîner mission Lyon",
-            "montant_ht": "32,00",
-        },
-    )
+def test_enregistrer_note_plafond_depasse(client, note_restaurant):
+    # Préparation : montant repas au-delà du plafond de 30,00 € TTC.
+    formulaire = dict(note_restaurant, montant_ht="32,00")
+    # Action
+    reponse = client.post("/note/nouvelle", data=formulaire)
+    # Vérification
     assert reponse.status_code == 400
     assert "plafond repas" in reponse.get_data(as_text=True)
 
 
-def test_changement_statut(client, app):
-    reponse = client.post("/note/28/statut", data={"statut": "VALIDEE"})
+def test_enregistrer_note_categorie_invalide(client, note_transport):
+    # Préparation : catégorie absente du référentiel.
+    donnees_envoi = dict(note_transport, categorie="Abonnement")
+    # Action
+    reponse = client.post("/notes", json=donnees_envoi)
+    # Vérification
+    assert reponse.status_code == 400
+    assert "catégorie inconnue" in reponse.get_json()["erreur"]
+
+
+def test_changer_statut_note_validation(client, base_test):
+    # Préparation : la note 6 du jeu de test est au statut SOUMISE.
+    # Action
+    reponse = client.post("/note/6/statut", data={"statut": "VALIDEE"})
+    # Vérification
     assert reponse.status_code == 302
-    with app.app_context():
-        note = db.recuperer_note(28)
+    with base_test.app_context():
+        note = db.recuperer_note(6)
     assert note["statut"] == Statut.VALIDEE
