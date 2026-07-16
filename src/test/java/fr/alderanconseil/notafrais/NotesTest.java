@@ -5,6 +5,7 @@ import fr.alderanconseil.notafrais.modeles.Statut;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
 
@@ -17,48 +18,76 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-class NotesTest extends BaseDeTest {
+class NotesTest extends BaseTest {
 
     @Test
-    void pageListeAccessible() throws Exception {
-        mvc.perform(get("/notes").accept(MediaType.TEXT_HTML))
-                .andExpect(status().isOk())
+    void liste_pageHtml() throws Exception {
+        // Préparation
+        // (jeu de données du seed)
+
+        // Action
+        var resultat = mvc.perform(get("/notes").accept(MediaType.TEXT_HTML));
+
+        // Vérification
+        resultat.andExpect(status().isOk())
                 .andExpect(content().string(containsString("Notes de frais")));
     }
 
     @Test
-    void apiListeToutesLesNotes() throws Exception {
+    void listerNotes_toutesLesNotes() throws Exception {
+        // Préparation
         Integer total = jdbc.queryForObject("SELECT count(*) FROM notes", Integer.class);
+
+        // Action
         String corps = mvc.perform(get("/notes"))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
+
+        // Vérification
         List<Map<String, Object>> lignes = json.readValue(corps, new TypeReference<>() {
         });
         assertEquals(total.intValue(), lignes.size());
     }
 
     @Test
-    void detailNote17() throws Exception {
-        mvc.perform(get("/notes/17"))
-                .andExpect(status().isOk())
+    void recupererNote_noteExistante() throws Exception {
+        // Préparation
+        long id = 17;
+
+        // Action
+        var resultat = mvc.perform(get("/notes/" + id));
+
+        // Vérification
+        resultat.andExpect(status().isOk())
                 .andExpect(jsonPath("$.categorie").value("Restaurant"))
                 .andExpect(jsonPath("$.montantHt").value(45.00))
                 .andExpect(jsonPath("$.libelle").value("Déjeuner client Nexalis"));
     }
 
     @Test
-    void noteInconnueRenvoie404() throws Exception {
-        mvc.perform(get("/notes/9999")).andExpect(status().isNotFound());
+    void recupererNote_noteInconnue() throws Exception {
+        // Préparation
+        long idInconnu = 9999;
+
+        // Action
+        var resultat = mvc.perform(get("/notes/" + idInconnu));
+
+        // Vérification
+        resultat.andExpect(status().isNotFound());
     }
 
     @Test
-    void creationParApi() throws Exception {
+    void enregistrerNote_viaApi() throws Exception {
+        // Préparation
+        Map<String, Object> nouvelle = noteTransport();
+
+        // Action
         String corps = mvc.perform(post("/notes").contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {"employeId": 3, "date": "2026-05-29", "categorie": "Transport",
-                                 "libelle": "Taxi aeroport retour", "montantHt": 42.00}"""))
+                        .content(json.writeValueAsString(nouvelle)))
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString();
+
+        // Vérification
         long id = json.readTree(corps).get("id").asLong();
         mvc.perform(get("/notes/" + id))
                 .andExpect(status().isOk())
@@ -67,20 +96,31 @@ class NotesTest extends BaseDeTest {
     }
 
     @Test
-    void changementDeStatut() throws Exception {
-        mvc.perform(post("/notes/2/statut").param("statut", Statut.VALIDEE.name()))
+    void changerStatutNote_validation() throws Exception {
+        // Préparation
+        long id = 2;
+
+        // Action
+        mvc.perform(post("/notes/" + id + "/statut").param("statut", Statut.VALIDEE.name()))
                 .andExpect(status().is3xxRedirection());
-        mvc.perform(get("/notes/2"))
+
+        // Vérification
+        mvc.perform(get("/notes/" + id))
                 .andExpect(jsonPath("$.statut").value(Statut.VALIDEE.name()));
     }
 
     @Test
-    void filtreParStatut() throws Exception {
+    void listerNotes_filtreParStatut() throws Exception {
+        // Préparation
         Integer attendues = jdbc.queryForObject(
                 "SELECT count(*) FROM notes WHERE statut = ?", Integer.class, Statut.REFUSEE.name());
+
+        // Action
         String corps = mvc.perform(get("/notes").param("status", Statut.REFUSEE.name()))
                 .andExpect(status().isOk())
-                .andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+                .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+
+        // Vérification
         List<Map<String, Object>> lignes = json.readValue(corps, new TypeReference<>() {
         });
         assertEquals(attendues.intValue(), lignes.size());

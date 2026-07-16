@@ -5,30 +5,65 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-class TvaTest {
+class TvaTest extends BaseTest {
 
     @Test
-    void ttcRestaurant() {
-        assertEquals(49.50, ServiceTva.calculerTtc(45.00, "restaurant"), 0.001);
+    void calculerTtc_categorieRestaurant() {
+        // Préparation
+        double montantHt = 45.00;
+
+        // Action
+        double ttc = ServiceTva.calculerTtc(montantHt, "restaurant");
+
+        // Vérification
+        assertEquals(49.50, ttc, 0.001);
     }
 
     @Test
-    void ttcTransport() {
-        assertEquals(36.30, ServiceTva.calculerTtc(33.00, "transport"), 0.001);
+    void calculerTtc_categorieTransport() {
+        // Préparation
+        double montantHt = 33.00;
+
+        // Action
+        double ttc = ServiceTva.calculerTtc(montantHt, "transport");
+
+        // Vérification
+        assertEquals(36.30, ttc, 0.001);
     }
 
     @Test
-    void ttcHebergement() {
-        assertEquals(99.00, ServiceTva.calculerTtc(90.00, "hebergement"), 0.001);
+    void calculerTtc_categorieHebergement() {
+        // Préparation
+        double montantHt = 90.00;
+
+        // Action
+        double ttc = ServiceTva.calculerTtc(montantHt, "hebergement");
+
+        // Vérification
+        assertEquals(99.00, ttc, 0.001);
     }
 
     @Test
-    void ttcDivers() {
-        assertEquals(60.00, ServiceTva.calculerTtc(50.00, "divers"), 0.001);
+    void calculerTtc_categorieDivers() {
+        // Préparation
+        double montantHt = 50.00;
+
+        // Action
+        double ttc = ServiceTva.calculerTtc(montantHt, "divers");
+
+        // Vérification
+        assertEquals(60.00, ttc, 0.001);
     }
 
     @Test
-    void arrondiAuCentime() {
-        assertEquals(11.01, ServiceTva.calculerTtc(10.01, "transport"), 0.001);
+    void calculerTtc_arrondiAuCentime() {
+        // Préparation
+        double montantHt = 10.01;
+
+        // Action
+        double ttc = ServiceTva.calculerTtc(montantHt, "transport");
+
+        // Vérification
+        assertEquals(11.01, ttc, 0.001);
     }
 }

@@ -25,14 +25,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * puis passer une fois la feature implémentée.
  */
 @Disabled("Spécification à implémenter — retirer cette annotation pour activer")
-class RetraitTest extends BaseDeTest {
+class RetraitTest extends BaseTest {
 
     /** Crée une note au statut SOUMISE via l'API et renvoie son id. */
     private long creerNoteSoumise() throws Exception {
         String corps = mvc.perform(post("/notes").contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {"employeId": 1, "date": "2026-05-12", "categorie": "Transport",
-                                 "libelle": "Trajet mission retrait", "montantHt": 30.00}"""))
+                        .content(json.writeValueAsString(noteTransport())))
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString();
         return json.readTree(corps).get("id").asLong();
@@ -43,48 +41,62 @@ class RetraitTest extends BaseDeTest {
     }
 
     @Test
-    void retraitNoteSoumise() throws Exception {
+    void retirerNote_noteSoumise() throws Exception {
+        // Préparation
         long id = creerNoteSoumise();
 
+        // Action
         int code = mvc.perform(post("/notes/" + id + "/retrait"))
                 .andReturn().getResponse().getStatus();
 
+        // Vérification
         assertTrue(code == 200 || (code >= 300 && code < 400),
                 "le retrait d'une note soumise doit réussir (200 ou redirection), reçu " + code);
         assertEquals("RETIREE", statutEnBase(id));
     }
 
     @Test
-    void retraitNoteValideeRefuse() throws Exception {
+    void retirerNote_noteValidee() throws Exception {
+        // Préparation
         // La note 1 du seed est au statut VALIDEE.
+
+        // Action
         int code = mvc.perform(post("/notes/1/retrait"))
                 .andReturn().getResponse().getStatus();
 
+        // Vérification
         assertEquals(409, code, "retirer une note validée doit être refusé (409)");
         assertEquals("VALIDEE", statutEnBase(1), "le statut d'une note validée ne doit pas changer");
     }
 
     @Test
-    void noteRetireeResteConsultable() throws Exception {
+    void retirerNote_resteConsultable() throws Exception {
+        // Préparation
         long id = creerNoteSoumise();
+
+        // Action
         mvc.perform(post("/notes/" + id + "/retrait"));
 
+        // Vérification
         mvc.perform(get("/notes/" + id))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.statut").value("RETIREE"));
     }
 
     @Test
-    void noteRetireeHorsFileValidation() throws Exception {
+    void retirerNote_horsFileValidation() throws Exception {
+        // Préparation
         long id = creerNoteSoumise();
         mvc.perform(post("/notes/" + id + "/retrait"));
 
+        // Action
         String corps = mvc.perform(get("/notes").param("status", "SOUMISE"))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+
+        // Vérification
         List<Map<String, Object>> aTraiter = json.readValue(corps, new TypeReference<>() {
         });
-
         assertTrue(aTraiter.stream().noneMatch(l -> ((Number) l.get("id")).longValue() == id),
                 "une note retirée ne doit plus figurer dans la file des notes à traiter");
     }

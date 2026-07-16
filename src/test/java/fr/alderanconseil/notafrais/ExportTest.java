@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-class ExportTest extends BaseDeTest {
+class ExportTest extends BaseTest {
 
     private static final String STATUT_VALIDEE = Statut.VALIDEE.name();
 
@@ -34,20 +34,26 @@ class ExportTest extends BaseDeTest {
     }
 
     @Test
-    void exportNeContientQueLesNotesValidees() throws Exception {
+    void genererExportMensuel_seulementValidees() throws Exception {
+        // Préparation
         List<Long> attendus = jdbc.queryForList(
                 "SELECT id FROM notes WHERE date_note LIKE '2026-04%' AND statut = ? ORDER BY id",
                 Long.class, STATUT_VALIDEE);
+
+        // Action
         List<Long> obtenus = new ArrayList<>();
         for (String[] col : lignesCsv(csvAvril())) {
             obtenus.add(Long.parseLong(col[0]));
         }
         obtenus.sort(Long::compareTo);
+
+        // Vérification
         assertEquals(attendus, obtenus);
     }
 
     @Test
-    void exportTotauxCorrects() throws Exception {
+    void genererExportMensuel_totauxCorrects() throws Exception {
+        // Préparation
         double attendu = 0.0;
         List<Map<String, Object>> validees = jdbc.queryForList(
                 "SELECT categorie, montant_ht FROM notes WHERE date_note LIKE '2026-04%' AND statut = ?",
@@ -58,10 +64,13 @@ class ExportTest extends BaseDeTest {
         }
         assertTrue(attendu > 0.0);
 
+        // Action
         double totalCsv = 0.0;
         for (String[] col : lignesCsv(csvAvril())) {
             totalCsv += Double.parseDouble(col[7]);
         }
+
+        // Vérification
         assertEquals(attendu, totalCsv, 0.01);
     }
 }

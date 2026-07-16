@@ -5,15 +5,30 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-class DatesTest {
+class DatesTest extends BaseTest {
 
     @Test
-    void formatFrancais() {
-        assertEquals("08/04/2026", Dates.formatFr("2026-04-08"));
+    void formatFr_dateIso() {
+        // Préparation
+        String dateIso = "2026-04-08";
+
+        // Action
+        String rendu = Dates.formatFr(dateIso);
+
+        // Vérification
+        assertEquals("08/04/2026", rendu);
     }
 
     @Test
-    void prefixeMois() {
-        assertEquals("2026-04", Dates.moisIso(2026, 4));
+    void moisIso_anneeEtMois() {
+        // Préparation
+        int annee = 2026;
+        int mois = 4;
+
+        // Action
+        String prefixe = Dates.moisIso(annee, mois);
+
+        // Vérification
+        assertEquals("2026-04", prefixe);
     }
 }
