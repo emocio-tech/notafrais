@@ -56,6 +56,13 @@ def lister_employes():
     ).fetchall()
 
 
+def recuperer_employe(employe_id):
+    """Retourne un employé, ou None s'il n'existe pas."""
+    return recuperer_connexion().execute(
+        "SELECT * FROM employes WHERE id = ?", (employe_id,)
+    ).fetchone()
+
+
 def recuperer_note(note_id):
     """Retourne une note et les informations de son employé, ou None si absente."""
     return recuperer_connexion().execute(
@@ -94,6 +101,17 @@ def lister_notes_mois(annee, mois):
         " JOIN employes e ON e.id = n.employe_id"
         " WHERE n.date_note BETWEEN ? AND ? ORDER BY n.date_note, n.id",
         (debut, fin),
+    ).fetchall()
+
+
+def lister_notes_employe(employe_id, annee, mois):
+    """Liste les notes d'un employé sur un mois donné."""
+    debut, fin = mois_bornes(annee, mois)
+    return recuperer_connexion().execute(
+        "SELECT * FROM notes_frais"
+        " WHERE employe_id = ? AND date_note BETWEEN ? AND ?"
+        " ORDER BY date_note, id",
+        (employe_id, debut, fin),
     ).fetchall()
 
 
