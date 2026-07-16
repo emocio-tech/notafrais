@@ -1,6 +1,7 @@
 package fr.alderanconseil.notafrais.services;
 
 import fr.alderanconseil.notafrais.bdd.BaseDonnees;
+import fr.alderanconseil.notafrais.erreurs.NoteIntrouvable;
 import fr.alderanconseil.notafrais.modeles.Note;
 import fr.alderanconseil.notafrais.modeles.Statut;
 import org.springframework.stereotype.Service;
@@ -44,5 +45,24 @@ public class ServiceRapports {
             lignes.add(ligne);
         });
         return lignes;
+    }
+
+    /**
+     * Calcule le total TTC des notes validées d'un employé sur un mois donné.
+     * Renvoie 0 si l'employé n'a aucune note validée sur la période.
+     *
+     * @throws NoteIntrouvable si aucun employé ne porte cet identifiant
+     */
+    public double calculerTotalMensuelEmploye(int employeId, int annee, int mois) {
+        if (!bdd.employeExiste(employeId)) {
+            throw new NoteIntrouvable("Employé " + employeId + " introuvable.");
+        }
+        double total = 0.0;
+        for (Note note : bdd.listerNotesEmploye(employeId, annee, mois)) {
+            if (Statut.VALIDEE.name().equals(note.statut())) {
+                total += ServiceTva.calculerTtc(note.montantHt(), note.categorie());
+            }
+        }
+        return Math.round(total * 100) / 100.0;
     }
 }
