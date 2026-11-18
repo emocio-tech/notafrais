@@ -15,7 +15,8 @@ cd notafrais
 ```
 
 Aucune étape de préparation de la base : le fichier `notafrais.db` est créé et
-peuplé automatiquement au premier lancement à partir de `scripts/seed.sql`.
+mis à jour automatiquement au lancement par les migrations Flyway
+(`src/main/resources/db/migration`), données de démonstration comprises.
 
 ## Lancement
 
@@ -30,7 +31,8 @@ L'application est disponible sur http://localhost:8080.
 
 - `src/main/java` : code applicatif
 - `src/main/resources` : configuration et templates
-- `scripts/` : scripts SQL et utilitaires
+- `src/main/resources/db/migration` : migrations Flyway (schéma et données de démonstration)
+- `scripts/` : scripts utilitaires
 - `data/` : exports
 
 ## Déploiement

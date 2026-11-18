@@ -10,17 +10,24 @@ Tout test du projet suit les règles ci-dessous. En cas de doute, imiter `TvaTes
 ## Emplacement et structure
 
 - Toutes les classes de test sont dans le package racine `fr.alderanconseil.notafrais` (`src/test/java/fr/alderanconseil/notafrais/`), pas dans des sous-packages miroirs.
-- Une classe par domaine ou feature, nommée `<Domaine>Test` (`NotesTest`, `TvaTest`, `IndemnitesKmTest`), **package-private** (`class`, pas `public class`), qui **étend toujours `BaseTest`**.
+- Une classe par domaine ou feature, nommée `<Domaine>Test` (`NotesTest`, `TvaTest`, `IndemnitesKmTest`), **package-private** (`class`, pas `public class`), qui **étend `BaseTest`**, sauf les tests de repositories qui étendent `BaseRepositoryTest` (voir plus bas).
 - Une feature qui traverse plusieurs couches peut avoir une classe dédiée à son intégration (`NotesIndemnitesKmTest` à côté de `IndemnitesKmTest`).
 - La Javadoc de classe est facultative ; l'ajouter quand le périmètre n'est pas évident.
 
 ## Socle `BaseTest` : pas de mocks
 
-- `BaseTest` démarre le vrai contexte Spring (`@SpringBootTest` + `@AutoConfigureMockMvc`) sur une base SQLite jetable (`@TempDir`) peuplée depuis `scripts/seed.sql`. Il fournit `mvc` (MockMvc), `jdbc` (JdbcTemplate) et `json` (JsonMapper, Jackson 3).
+- `BaseTest` démarre le vrai contexte Spring (`@SpringBootTest` + `@AutoConfigureMockMvc`) sur une base SQLite jetable (`@TempDir`) créée et peuplée par les migrations Flyway (`db/migration/V1__schema.sql` puis `V2__donnees_demo.sql`, les « données du seed »). Il fournit `mvc` (MockMvc) et `json` (JsonMapper, Jackson 3) ; pas de JdbcTemplate : pour lire la base, injecter un repository (`@Autowired private ExpenseRepository bdd;`).
 - **Pas de Mockito, pas de `@MockBean`** : on teste contre les vrais services et les données du seed. Un service Spring s'injecte dans la classe de test par `@Autowired private XxxService service;`. Les méthodes statiques (`VatService`, `DateUtils`) s'appellent directement.
 - Le contexte et la base sont recréés **par classe**, mais partagés entre les méthodes d'une même classe, dont l'ordre n'est pas garanti : un test ne dépend jamais d'un autre. Un test qui modifie des données en crée de nouvelles (via l'API) plutôt que d'altérer celles dont d'autres tests dépendent.
-- Un test destructif (schéma, suppression massive) va dans sa propre classe (`MigrationSchemaTest`).
+- Un test destructif (schéma, suppression massive) va dans sa propre classe.
 - Les charges utiles réutilisables sont des **fabriques `protected` documentées dans `BaseTest`** (`noteRestaurant()`, `noteTransport()`, `noteDeplacementVoiture(km)`), renvoyant une `LinkedHashMap` modifiable que le test ajuste (`note.put(...)`, `note.remove(...)`). Ajouter une fabrique là plutôt que de dupliquer une `Map` dans plusieurs tests.
+
+## Tests de repositories : `BaseRepositoryTest`
+
+- Les requêtes des `JpaRepository` (méthodes dérivées, `@Query`, méthodes par défaut) se testent dans `<Entite>RepositoryTest` (`ExpenseRepositoryTest`, `EmployeeRepositoryTest`), qui étend `BaseRepositoryTest` : `@DataJpaTest` avec `@AutoConfigureTestDatabase(replace = NONE)`, base SQLite jetable migrée par Flyway, sans couche web ni services.
+- Chaque test s'exécute dans une transaction annulée à la fin : il peut enregistrer ou modifier des données du seed sans gêner les autres.
+- Après un `save` ou un `enregistrerNote`, appeler `ecrireEtOublier()` (flush + clear du `TestEntityManager` `em`) avant de relire : sinon la relecture renvoie l'entité encore en mémoire, sans son employé chargé.
+- Couvrir les filtres, le tri, les limites et les cas vides ou inconnus (`Optional.empty()`), avec les attendus déduits des données du seed et expliqués en commentaire.
 
 ## Nommage des méthodes
 
@@ -56,8 +63,8 @@ void calculerIndemnite_baremeCinqCv() {
 
 - La valeur attendue se **déduit de la règle métier, jamais de la sortie du code**. Écrire le calcul en commentaire quand il n'est pas immédiat : `// 5 CV x 100 km = 63,60 €`, `// 41,60 € HT, TVA 10 % = 45,76 € TTC`.
 - Les montants sont des `double` : toujours `assertEquals(attendu, obtenu, delta)` avec **`0.001`** pour un montant unitaire et **`0.01`** pour une somme de plusieurs montants arrondis.
-- Pour un agrégat sur les données du seed (rapports, export), recalculer l'attendu depuis la base avec `jdbc.queryForList(...)` et les services de calcul (`VatService.calculerTtc`), plutôt que figer un total ; vérifier aussi que l'attendu n'est pas vide (`assertFalse(attendu.isEmpty())` / `assertTrue(attendu > 0.0)`).
-- Un id ou un employé du seed utilisé en dur est expliqué en commentaire (`// La note 1 du seed est au statut VALIDEE.`). Modifier `scripts/seed.sql` impose de relancer et d'ajuster les tests qui s'appuient dessus.
+- Pour un agrégat sur les données du seed (rapports, export), recalculer l'attendu depuis la base avec les repositories (`bdd.listerNotesDuMois(...)`, `bdd.countByStatut(...)`) et les services de calcul (`VatService.calculerTtc`), plutôt que figer un total ; vérifier aussi que l'attendu n'est pas vide (`assertFalse(attendu.isEmpty())` / `assertTrue(attendu > 0.0)`).
+- Un id ou un employé du seed utilisé en dur est expliqué en commentaire (`// La note 1 du seed est au statut VALIDEE.`). Modifier `V2__donnees_demo.sql` (ou ajouter une migration qui touche aux données) impose de relancer et d'ajuster les tests qui s'appuient dessus.
 
 ## Tests HTTP (MockMvc)
 

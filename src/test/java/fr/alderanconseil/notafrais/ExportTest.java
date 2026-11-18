@@ -41,9 +41,11 @@ class ExportTest extends BaseTest {
     @Test
     void genererExportMensuel_seulementValidees_DIORITE() throws Exception {
         // Préparation
-        List<Long> attendus = jdbc.queryForList(
-                "SELECT id FROM notes WHERE date_note LIKE '2026-04%' AND statut = ? ORDER BY id",
-                Long.class, STATUT_VALIDEE);
+        List<Long> attendus = bdd.listerNotesDuMois(2026, 4).stream()
+                .filter(note -> STATUT_VALIDEE.equals(note.statut()))
+                .map(Expense::id)
+                .sorted()
+                .toList();
 
         // Action
         List<Long> obtenus = new ArrayList<>();

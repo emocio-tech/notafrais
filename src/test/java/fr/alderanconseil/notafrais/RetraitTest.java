@@ -1,8 +1,10 @@
 package fr.alderanconseil.notafrais;
 
 import tools.jackson.core.type.TypeReference;
+import fr.alderanconseil.notafrais.repository.ExpenseRepository;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 
 import java.nio.charset.StandardCharsets;
@@ -27,6 +29,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @Disabled("Spécification à implémenter — retirer cette annotation pour activer")
 class RetraitTest extends BaseTest {
 
+    @Autowired
+    private ExpenseRepository bdd;
+
     /** Crée une note au statut SOUMISE via l'API et renvoie son id. */
     private long creerNoteSoumise() throws Exception {
         String corps = mvc.perform(post("/notes").contentType(MediaType.APPLICATION_JSON)
@@ -37,7 +42,7 @@ class RetraitTest extends BaseTest {
     }
 
     private String statutEnBase(long id) {
-        return jdbc.queryForObject("SELECT statut FROM notes WHERE id = ?", String.class, id);
+        return bdd.findById(id).orElseThrow().getStatut();
     }
 
     @Test

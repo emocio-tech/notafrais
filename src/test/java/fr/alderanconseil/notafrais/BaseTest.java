@@ -5,7 +5,6 @@ import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -16,9 +15,9 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Socle commun des tests : base SQLite jetable dans un dossier temporaire,
- * peuplée depuis scripts/seed.sql au démarrage du contexte, plus quelques
- * fabriques de données de test.
+ * Socle commun des tests : base SQLite jetable dans un dossier temporaire, créée et
+ * peuplée par les migrations Flyway (db/migration) au démarrage du contexte, plus
+ * quelques fabriques de données de test.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -30,9 +29,6 @@ public abstract class BaseTest {
 
     @Autowired
     protected MockMvc mvc;
-
-    @Autowired
-    protected JdbcTemplate jdbc;
 
     protected final JsonMapper json = JsonMapper.builder().build();
 

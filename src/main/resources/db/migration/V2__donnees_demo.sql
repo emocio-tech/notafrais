@@ -1,26 +1,5 @@
 -- Jeu de données NotaFrais (environnement de démonstration interne)
 
-CREATE TABLE employes (
-    id INTEGER PRIMARY KEY,
-    nom TEXT NOT NULL,
-    prenom TEXT NOT NULL,
-    email TEXT NOT NULL,
-    telephone TEXT NOT NULL,
-    iban TEXT NOT NULL,
-    puissance_fiscale INTEGER
-);
-
-CREATE TABLE notes (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    employe_id INTEGER NOT NULL REFERENCES employes(id),
-    date_note TEXT NOT NULL,
-    categorie TEXT NOT NULL,
-    libelle TEXT NOT NULL,
-    montant_ht REAL NOT NULL,
-    statut TEXT NOT NULL,
-    distance_km REAL
-);
-
 INSERT INTO employes (id, nom, prenom, email, telephone, iban) VALUES
 (1, 'Lemoine', 'Camille', 'camille.lemoine@alderan-conseil.fr', '06 11 20 34 58', 'FR7612548029748263095147328'),
 (2, 'Marchand', 'Hugo', 'hugo.marchand@alderan-conseil.fr', '07 62 40 19 83', 'FR7630047140258391026748159'),

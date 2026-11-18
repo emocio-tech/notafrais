@@ -1,5 +1,6 @@
 package fr.alderanconseil.notafrais.service;
 
+import fr.alderanconseil.notafrais.repository.EmployeeRepository;
 import fr.alderanconseil.notafrais.repository.ExpenseRepository;
 import fr.alderanconseil.notafrais.exception.ExpenseNotFoundException;
 import fr.alderanconseil.notafrais.model.Expense;
@@ -19,9 +20,11 @@ import java.util.TreeMap;
 public class ReportService {
 
     private final ExpenseRepository bdd;
+    private final EmployeeRepository employeRepository;
 
-    public ReportService(ExpenseRepository bdd) {
+    public ReportService(ExpenseRepository bdd, EmployeeRepository employeRepository) {
         this.bdd = bdd;
+        this.employeRepository = employeRepository;
     }
 
     /**
@@ -54,7 +57,7 @@ public class ReportService {
      * @throws ExpenseNotFoundException si aucun employé ne porte cet identifiant
      */
     public double calculerTotalMensuelEmploye(int employeId, int annee, int mois) {
-        if (!bdd.employeExiste(employeId)) {
+        if (!employeRepository.existsById((long) employeId)) {
             throw new ExpenseNotFoundException("Employé " + employeId + " introuvable.");
         }
         double total = 0.0;

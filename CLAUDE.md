@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-NotaFrais : application web interne (Spring Boot 4.1, Java 17, Thymeleaf, SQLite via JdbcTemplate) de gestion des notes de frais d'Alderan Conseil. Code, commentaires, messages d'erreur, noms de tests et messages de commit sont **en français**.
+NotaFrais : application web interne (Spring Boot 4.1, Java 17, Thymeleaf, SQLite via Spring Data JPA / Hibernate, schéma Flyway) de gestion des notes de frais d'Alderan Conseil. Code, commentaires, messages d'erreur, noms de tests et messages de commit sont **en français**.
 
 ## Commandes
 
@@ -21,14 +21,17 @@ NotaFrais : application web interne (Spring Boot 4.1, Java 17, Thymeleaf, SQLite
 
 ## Base de données
 
-- `notafrais.db` (ignorée par git) est créée au premier lancement par `DatabaseInitializer` en exécutant `scripts/seed.sql` (découpé sur `;` en fin de ligne, lignes `--` ignorées).
-- Si la base existe déjà, `ExpenseRepository.migrerSchema()` ajoute les colonnes apparues depuis (`ALTER TABLE` si absentes). **Toute nouvelle colonne doit être ajoutée à la fois dans `seed.sql` et dans `migrerSchema()`**. Pour repartir des données du seed, supprimer `notafrais.db`.
-- Tout le SQL est centralisé dans `repository/ExpenseRepository.java` ; les services ne touchent pas JdbcTemplate.
+- **Schéma géré par Flyway** (`src/main/resources/db/migration/`) : `V1__schema.sql` (tables `employes` et `notes`), `V2__donnees_demo.sql` (données de démonstration). `notafrais.db` (ignorée par git) est créée et migrée au démarrage. Pour repartir des données de démonstration, supprimer `notafrais.db`.
+- **Toute évolution de schéma est une nouvelle migration `V3__…sql`** : ne jamais modifier une migration déjà appliquée (somme de contrôle Flyway). Hibernate ne crée rien (`ddl-auto=validate`) : il vérifie au démarrage que les entités correspondent au schéma, donc entité et migration évoluent ensemble.
+- Une base créée avant Flyway (ancien `scripts/seed.sql` + colonnes `puissance_fiscale` / `distance_km`) est reprise en version 2 (`baseline-on-migrate`, `baseline-version=2`).
+- Accès aux données uniquement par des `JpaRepository` (`repository/`) : `ExpenseRepository` et `EmployeeRepository`, sur les entités `model/entity/ExpenseEntity` et `EmployeeEntity` (noms de colonnes de la base, date en `String` `yyyy-MM-dd`, statut en `String`). Pas de JdbcTemplate.
+- Les méthodes par défaut de `ExpenseRepository` convertissent les entités en record `Expense` (`ExpenseEntity.toExpense()`), le modèle de lecture des services et des templates. Les requêtes chargent l'employé avec la note (`@EntityGraph(attributePaths = "employe")`) : une requête sans ce graphe ferait échouer `toExpense()` (association paresseuse, `open-in-view=false`).
+- SQLite : dialecte communautaire `org.hibernate.community.dialect.SQLiteDialect` ; les colonnes `INTEGER` / `REAL` sont déclarées avec `columnDefinition` pour passer la validation Hibernate.
 - Les montants sont des `double` arrondis au centime avec `Math.round(x * 100) / 100.0`.
 
 ## Architecture
 
-`controller/` → `service/` → `repository/ExpenseRepository`, avec les records de `model/` (`Expense` porte déjà le nom complet de l'employé). Les exceptions métier sont dans `exception/`, l'initialisation de la base dans `config/DatabaseInitializer`, les utilitaires de dates dans `util/DateUtils`. Conventions : noms de classes en anglais, suffixes `Controller` / `Service` / `Repository`, pas d'interface pour les services ni les controllers.
+`controller/` → `service/` → `repository/` (`ExpenseRepository`, `EmployeeRepository`), avec les records de `model/` (`Expense` porte déjà le nom complet de l'employé) et les entités JPA de `model/entity/`. Les exceptions métier sont dans `exception/`, les utilitaires de dates dans `util/DateUtils`. Conventions : noms de classes en anglais, suffixes `Controller` / `Service` / `Repository`, pas d'interface pour les services ni les controllers.
 
 - **HTML ou JSON sur la même route** : `ExpenseController` et `ReportController` renvoient la vue Thymeleaf si l'en-tête `Accept` contient `text/html`, sinon du JSON. La création de note existe en deux variantes sur `POST /notes`, distinguées par `consumes` (formulaire / JSON).
 - **Erreurs** : exceptions métier dans `exception/`, toutes sous-classes de `BusinessException`, traduites en HTTP par `GlobalExceptionHandler` (`@RestControllerAdvice`, corps `{"erreur": "..."}`) : `ExpenseNotFoundException` → 404, `InvalidCategoryException`/`MealCeilingExceededException`/`UnknownMileageRateException` → 422, autres `BusinessException` → 400. Le formulaire HTML intercepte `BusinessException` pour réafficher la page avec le message.
@@ -38,6 +41,7 @@ NotaFrais : application web interne (Spring Boot 4.1, Java 17, Thymeleaf, SQLite
 
 ## Tests
 
-- Tous les tests étendent `BaseTest` : `@SpringBootTest` + MockMvc, base SQLite jetable dans un `@TempDir` peuplée depuis `seed.sql`, contexte recréé après chaque classe. Les tests s'appuient donc sur les données du seed (ids de notes et d'employés) : modifier le seed peut casser des tests.
+- Les tests étendent `BaseTest` : `@SpringBootTest` + MockMvc, base SQLite jetable dans un `@TempDir` créée par les migrations Flyway, contexte recréé après chaque classe. Les tests s'appuient donc sur les données de démonstration de `V2__donnees_demo.sql` (ids de notes et d'employés) : les modifier peut casser des tests.
+- Exception : les tests de repositories (`ExpenseRepositoryTest`, `EmployeeRepositoryTest`) étendent `BaseRepositoryTest` : `@DataJpaTest` (tranche JPA seule, Flyway appliqué) sur une base SQLite jetable, chaque test dans une transaction annulée. Appeler `ecrireEtOublier()` (flush + clear) avant de relire une note enregistrée dans le test.
 - `BaseTest` fournit des fabriques de charges utiles (`noteRestaurant()`, `noteTransport()`, `noteDeplacementVoiture(km)`).
 - Convention : méthodes nommées `methodeTestee_cas`, corps structuré par les commentaires `// Préparation`, `// Action`, `// Vérification`.

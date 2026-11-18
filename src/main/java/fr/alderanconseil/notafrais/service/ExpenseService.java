@@ -1,5 +1,6 @@
 package fr.alderanconseil.notafrais.service;
 
+import fr.alderanconseil.notafrais.repository.EmployeeRepository;
 import fr.alderanconseil.notafrais.repository.ExpenseRepository;
 import fr.alderanconseil.notafrais.exception.UnknownMileageRateException;
 import fr.alderanconseil.notafrais.exception.InvalidCategoryException;
@@ -24,13 +25,16 @@ public class ExpenseService {
     private static final String CATEGORIE_TRANSPORT = "Transport";
 
     private final ExpenseRepository bdd;
+    private final EmployeeRepository employeRepository;
     private final MileageAllowanceService serviceIndemnitesKm;
 
     @Value("${notafrais.plafond-repas-eur}")
     private double plafondRepas;
 
-    public ExpenseService(ExpenseRepository bdd, MileageAllowanceService serviceIndemnitesKm) {
+    public ExpenseService(ExpenseRepository bdd, EmployeeRepository employeRepository,
+                          MileageAllowanceService serviceIndemnitesKm) {
         this.bdd = bdd;
+        this.employeRepository = employeRepository;
         this.serviceIndemnitesKm = serviceIndemnitesKm;
     }
 
@@ -106,10 +110,10 @@ public class ExpenseService {
      * @throws BusinessException    si la distance est négative
      */
     public MileageAllowance calculerIndemniteEmploye(long employeId, double distanceKm) {
-        if (!bdd.employeExiste(employeId)) {
+        if (!employeRepository.existsById(employeId)) {
             throw new ExpenseNotFoundException("Employé " + employeId + " introuvable.");
         }
-        int puissanceFiscale = bdd.recupererPuissanceFiscale(employeId)
+        int puissanceFiscale = employeRepository.recupererPuissanceFiscale(employeId)
                 .orElseThrow(() -> new UnknownMileageRateException("Aucune puissance fiscale renseignée pour l'employé "
                         + employeId + " : impossible de calculer l'indemnité kilométrique."));
         return serviceIndemnitesKm.calculerIndemnite(puissanceFiscale, distanceKm);
@@ -126,7 +130,7 @@ public class ExpenseService {
      * Liste les employés (identifiant et nom complet) pour les formulaires.
      */
     public List<Map<String, Object>> listerEmployes() {
-        return bdd.listerEmployes();
+        return employeRepository.listerEmployes();
     }
 
     /**
@@ -135,7 +139,7 @@ public class ExpenseService {
      * retenue, taux au km et éventuel ajustement de puissance.
      */
     public List<Map<String, Object>> listerEmployesPourSaisie() {
-        List<Map<String, Object>> employes = bdd.listerEmployes();
+        List<Map<String, Object>> employes = employeRepository.listerEmployes();
         for (Map<String, Object> employe : employes) {
             if (employe.get("puissance_fiscale") instanceof Number puissance) {
                 MileageAllowance bareme = serviceIndemnitesKm.calculerIndemnite(puissance.intValue(), 0);

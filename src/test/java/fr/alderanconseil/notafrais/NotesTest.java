@@ -1,8 +1,10 @@
 package fr.alderanconseil.notafrais;
 
 import tools.jackson.core.type.TypeReference;
+import fr.alderanconseil.notafrais.repository.ExpenseRepository;
 import fr.alderanconseil.notafrais.model.ExpenseStatus;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 
 import java.nio.charset.StandardCharsets;
@@ -20,6 +22,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 class NotesTest extends BaseTest {
 
+    @Autowired
+    private ExpenseRepository bdd;
+
     @Test
     void liste_pageHtml_GOLD_BLOCK() throws Exception {
         // Préparation
@@ -36,7 +41,7 @@ class NotesTest extends BaseTest {
     @Test
     void listerNotes_toutesLesNotes_IRON_BLOCK() throws Exception {
         // Préparation
-        Integer total = jdbc.queryForObject("SELECT count(*) FROM notes", Integer.class);
+        long total = bdd.count();
 
         // Action
         String corps = mvc.perform(get("/notes"))
@@ -46,7 +51,7 @@ class NotesTest extends BaseTest {
         // Vérification
         List<Map<String, Object>> lignes = json.readValue(corps, new TypeReference<>() {
         });
-        assertEquals(total.intValue(), lignes.size());
+        assertEquals(total, lignes.size());
     }
 
     @Test
@@ -116,8 +121,7 @@ class NotesTest extends BaseTest {
     @Test
     void listerNotes_filtreParStatut_OBSIDIAN() throws Exception {
         // Préparation
-        Integer attendues = jdbc.queryForObject(
-                "SELECT count(*) FROM notes WHERE statut = ?", Integer.class, ExpenseStatus.REFUSEE.name());
+        long attendues = bdd.countByStatut(ExpenseStatus.REFUSEE.name());
 
         // Action
         String corps = mvc.perform(get("/notes").param("status", ExpenseStatus.REFUSEE.name()))
@@ -127,7 +131,7 @@ class NotesTest extends BaseTest {
         // Vérification
         List<Map<String, Object>> lignes = json.readValue(corps, new TypeReference<>() {
         });
-        assertEquals(attendues.intValue(), lignes.size());
+        assertEquals(attendues, lignes.size());
         assertTrue(lignes.stream().allMatch(l -> ExpenseStatus.REFUSEE.name().equals(l.get("statut"))));
     }
 }
