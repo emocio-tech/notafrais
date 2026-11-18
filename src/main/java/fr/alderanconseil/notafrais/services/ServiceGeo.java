@@ -21,7 +21,6 @@ public class ServiceGeo {
 
     private static final String GEOCODE_URL = "https://api.openrouteservice.org/geocode/search";
     private static final String DIRECTIONS_URL = "https://api.openrouteservice.org/v2/directions/driving-car";
-    private static final double INDEMNITE_PAR_KM = 0.529;
 
     @Value("${GEO_API_KEY:}")
     private String cleApi;
@@ -29,6 +28,12 @@ public class ServiceGeo {
     private final HttpClient client = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(5))
             .build();
+
+    private final ServiceIndemnitesKm serviceIndemnitesKm;
+
+    public ServiceGeo(ServiceIndemnitesKm serviceIndemnitesKm) {
+        this.serviceIndemnitesKm = serviceIndemnitesKm;
+    }
 
     /**
      * Récupère la clé d'API de géocodage.
@@ -73,10 +78,13 @@ public class ServiceGeo {
     }
 
     /**
-     * Calcule l'indemnité kilométrique correspondant à une distance donnée.
+     * Calcule l'indemnité kilométrique d'une distance donnée, selon le barème
+     * de la puissance fiscale du véhicule.
+     *
+     * @throws fr.alderanconseil.notafrais.erreurs.BaremeInconnu si aucun barème ne couvre cette puissance
      */
-    public double calculerIndemniteKm(double distanceKm) {
-        return Math.round(distanceKm * INDEMNITE_PAR_KM * 100) / 100.0;
+    public double calculerIndemniteKm(int puissanceFiscale, double distanceKm) {
+        return serviceIndemnitesKm.calculerIndemnite(puissanceFiscale, distanceKm);
     }
 
     private double extraireDistance(String reponse) {
