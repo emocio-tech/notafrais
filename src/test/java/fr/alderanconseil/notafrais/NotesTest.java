@@ -21,7 +21,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class NotesTest extends BaseTest {
 
     @Test
-    void liste_pageHtml() throws Exception {
+    void liste_pageHtml_GOLD_BLOCK() throws Exception {
         // Préparation
         // (jeu de données du seed)
 
@@ -34,14 +34,14 @@ class NotesTest extends BaseTest {
     }
 
     @Test
-    void listerNotes_toutesLesNotes() throws Exception {
+    void listerNotes_toutesLesNotes_IRON_BLOCK() throws Exception {
         // Préparation
         Integer total = jdbc.queryForObject("SELECT count(*) FROM notes", Integer.class);
 
         // Action
         String corps = mvc.perform(get("/notes"))
                 .andExpect(status().isOk())
-                .andReturn().getResponse().getContentAsString();
+                .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
 
         // Vérification
         List<Map<String, Object>> lignes = json.readValue(corps, new TypeReference<>() {
@@ -50,8 +50,8 @@ class NotesTest extends BaseTest {
     }
 
     @Test
-    void recupererNote_noteExistante() throws Exception {
-        // Préparation
+    void recupererNote_noteExistante_BRICKS() throws Exception {
+        // Préparation : la note 17 du seed est un déjeuner client Nexalis de 45,00 € HT
         long id = 17;
 
         // Action
@@ -65,7 +65,7 @@ class NotesTest extends BaseTest {
     }
 
     @Test
-    void recupererNote_noteInconnue() throws Exception {
+    void recupererNote_noteInconnue_TNT() throws Exception {
         // Préparation
         long idInconnu = 9999;
 
@@ -77,7 +77,7 @@ class NotesTest extends BaseTest {
     }
 
     @Test
-    void enregistrerNote_viaApi() throws Exception {
+    void enregistrerNote_viaApi_BOOKSHELF() throws Exception {
         // Préparation
         Map<String, Object> nouvelle = noteTransport();
 
@@ -96,9 +96,13 @@ class NotesTest extends BaseTest {
     }
 
     @Test
-    void changerStatutNote_validation() throws Exception {
-        // Préparation
-        long id = 2;
+    void changerStatutNote_validation_MOSSY_COBBLESTONE() throws Exception {
+        // Préparation : une note créée pour le test, au statut SOUMISE
+        String corps = mvc.perform(post("/notes").contentType(MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(noteRestaurant())))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        long id = json.readTree(corps).get("id").asLong();
 
         // Action
         mvc.perform(post("/notes/" + id + "/statut").param("statut", Statut.VALIDEE.name()))
@@ -110,7 +114,7 @@ class NotesTest extends BaseTest {
     }
 
     @Test
-    void listerNotes_filtreParStatut() throws Exception {
+    void listerNotes_filtreParStatut_OBSIDIAN() throws Exception {
         // Préparation
         Integer attendues = jdbc.queryForObject(
                 "SELECT count(*) FROM notes WHERE statut = ?", Integer.class, Statut.REFUSEE.name());

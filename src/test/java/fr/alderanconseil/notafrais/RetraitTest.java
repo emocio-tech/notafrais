@@ -41,7 +41,7 @@ class RetraitTest extends BaseTest {
     }
 
     @Test
-    void retirerNote_noteSoumise() throws Exception {
+    void retirerNote_noteSoumise_PUMPKIN() throws Exception {
         // Préparation
         long id = creerNoteSoumise();
 
@@ -56,7 +56,7 @@ class RetraitTest extends BaseTest {
     }
 
     @Test
-    void retirerNote_noteValidee() throws Exception {
+    void retirerNote_noteValidee_NETHERRACK() throws Exception {
         // Préparation
         // La note 1 du seed est au statut VALIDEE.
 
@@ -70,7 +70,7 @@ class RetraitTest extends BaseTest {
     }
 
     @Test
-    void retirerNote_resteConsultable() throws Exception {
+    void retirerNote_resteConsultable_SOUL_SAND() throws Exception {
         // Préparation
         long id = creerNoteSoumise();
 
@@ -84,7 +84,7 @@ class RetraitTest extends BaseTest {
     }
 
     @Test
-    void retirerNote_horsFileValidation() throws Exception {
+    void retirerNote_horsFileValidation_GLOWSTONE() throws Exception {
         // Préparation
         long id = creerNoteSoumise();
         mvc.perform(post("/notes/" + id + "/retrait"));

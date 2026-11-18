@@ -1,7 +1,9 @@
 package fr.alderanconseil.notafrais;
 
 import com.fasterxml.jackson.core.type.TypeReference;
+import fr.alderanconseil.notafrais.bdd.BaseDonnees;
 import fr.alderanconseil.notafrais.erreurs.NoteIntrouvable;
+import fr.alderanconseil.notafrais.modeles.Note;
 import fr.alderanconseil.notafrais.modeles.Statut;
 import fr.alderanconseil.notafrais.services.ServiceRapports;
 import fr.alderanconseil.notafrais.services.ServiceTva;
@@ -26,19 +28,17 @@ class ReportsTest extends BaseTest {
     @Autowired
     private ServiceRapports serviceRapports;
 
+    @Autowired
+    private BaseDonnees bdd;
+
     @Test
-    void calculerRapportMensuel_parEmploye() throws Exception {
-        // Préparation
+    void calculerRapportMensuel_parEmploye_DIAMOND_ORE() throws Exception {
+        // Préparation : TTC des notes validées d'avril par employé, indemnités kilométriques sans TVA
         Map<String, Double> attendu = new TreeMap<>();
-        List<Map<String, Object>> validees = jdbc.queryForList(
-                "SELECT e.prenom || ' ' || e.nom AS employe, n.categorie, n.montant_ht "
-                        + "FROM notes n JOIN employes e ON e.id = n.employe_id "
-                        + "WHERE n.date_note LIKE '2026-04%' AND n.statut = ?",
-                STATUT_VALIDEE);
-        for (Map<String, Object> note : validees) {
-            double ttc = ServiceTva.calculerTtc(((Number) note.get("montant_ht")).doubleValue(),
-                    (String) note.get("categorie"));
-            attendu.merge((String) note.get("employe"), ttc, Double::sum);
+        for (Note note : bdd.listerNotesDuMois(2026, 4)) {
+            if (STATUT_VALIDEE.equals(note.statut())) {
+                attendu.merge(note.employe(), ServiceTva.calculerTtc(note), Double::sum);
+            }
         }
         assertFalse(attendu.isEmpty());
 
@@ -61,7 +61,7 @@ class ReportsTest extends BaseTest {
     }
 
     @Test
-    void calculerTotalMensuelEmploye_plusieursNotesValidees_0000261118001T() {
+    void calculerTotalMensuelEmploye_plusieursNotesValidees_DIAMOND_BLOCK() {
         // Préparation : en mars, Camille Lemoine (employé 1) a deux notes validées,
         // TGV 78,50 € HT et dîner 38,20 € HT, TVA 10 % : 86,35 € + 42,02 € = 128,37 € TTC
         int employeId = 1;
@@ -74,7 +74,7 @@ class ReportsTest extends BaseTest {
     }
 
     @Test
-    void calculerTotalMensuelEmploye_notesNonValideesIgnorees_0000261118002T() {
+    void calculerTotalMensuelEmploye_notesNonValideesIgnorees_CRAFTING_TABLE() {
         // Préparation : en avril, Camille Lemoine (employé 1) a un TGV validé
         // (89,00 € HT, TVA 10 % = 97,90 € TTC) et une note Divers SOUMISE, ignorée
         int employeId = 1;
@@ -87,7 +87,7 @@ class ReportsTest extends BaseTest {
     }
 
     @Test
-    void calculerTotalMensuelEmploye_indemniteKmSansTva_0000261118003T() {
+    void calculerTotalMensuelEmploye_indemniteKmSansTva_FURNACE() {
         // Préparation : en mars, Adam Faure (employé 7) a un déjeuner validé
         // (41,60 € HT, TVA 10 % = 45,76 € TTC) et une indemnité kilométrique validée
         // de 52,40 €, sans TVA : 45,76 € + 52,40 € = 98,16 €
@@ -101,7 +101,7 @@ class ReportsTest extends BaseTest {
     }
 
     @Test
-    void calculerTotalMensuelEmploye_aucuneNoteValidee_0000261118004T() {
+    void calculerTotalMensuelEmploye_aucuneNoteValidee_ICE() {
         // Préparation : en avril, Nathan Girard (employé 3) n'a que des notes SOUMISE
         int employeId = 3;
 
@@ -113,7 +113,7 @@ class ReportsTest extends BaseTest {
     }
 
     @Test
-    void calculerTotalMensuelEmploye_aucuneNoteSurLeMois_0000261118005T() {
+    void calculerTotalMensuelEmploye_aucuneNoteSurLeMois_SNOW_BLOCK() {
         // Préparation : le seed s'arrête en mai 2026, aucune note en juin
         int employeId = 1;
 
@@ -125,7 +125,7 @@ class ReportsTest extends BaseTest {
     }
 
     @Test
-    void calculerTotalMensuelEmploye_employeInconnu_0000261118006T() {
+    void calculerTotalMensuelEmploye_employeInconnu_CLAY() {
         // Préparation
         int idInconnu = 9999;
 

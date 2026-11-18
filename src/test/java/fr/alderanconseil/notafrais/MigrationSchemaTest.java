@@ -17,7 +17,7 @@ class MigrationSchemaTest extends BaseTest {
     }
 
     @Test
-    void migrerSchema_ajouteLesColonnesManquantes() {
+    void migrerSchema_ajouteLesColonnesManquantes_GOLD_ORE() {
         // Préparation : base créée avant l'arrivée des indemnités kilométriques
         jdbc.execute("ALTER TABLE employes DROP COLUMN puissance_fiscale");
         jdbc.execute("ALTER TABLE notes DROP COLUMN distance_km");

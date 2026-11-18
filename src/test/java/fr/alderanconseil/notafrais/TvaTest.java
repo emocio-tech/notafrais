@@ -8,8 +8,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class TvaTest extends BaseTest {
 
     @Test
-    void calculerTtc_categorieRestaurant() {
-        // Préparation
+    void calculerTtc_categorieRestaurant_EMERALD_BLOCK() {
+        // Préparation : TVA 10 %, 45,00 € HT = 49,50 € TTC
         double montantHt = 45.00;
 
         // Action
@@ -20,8 +20,8 @@ class TvaTest extends BaseTest {
     }
 
     @Test
-    void calculerTtc_categorieTransport() {
-        // Préparation
+    void calculerTtc_categorieTransport_REDSTONE_BLOCK() {
+        // Préparation : TVA 10 %, 33,00 € HT = 36,30 € TTC
         double montantHt = 33.00;
 
         // Action
@@ -32,8 +32,8 @@ class TvaTest extends BaseTest {
     }
 
     @Test
-    void calculerTtc_categorieHebergement() {
-        // Préparation
+    void calculerTtc_categorieHebergement_QUARTZ_BLOCK() {
+        // Préparation : TVA 10 %, 90,00 € HT = 99,00 € TTC
         double montantHt = 90.00;
 
         // Action
@@ -44,8 +44,8 @@ class TvaTest extends BaseTest {
     }
 
     @Test
-    void calculerTtc_categorieDivers() {
-        // Préparation
+    void calculerTtc_categorieDivers_SLIME_BLOCK() {
+        // Préparation : TVA 20 %, 50,00 € HT = 60,00 € TTC
         double montantHt = 50.00;
 
         // Action
@@ -56,8 +56,8 @@ class TvaTest extends BaseTest {
     }
 
     @Test
-    void calculerTtc_arrondiAuCentime() {
-        // Préparation
+    void calculerTtc_arrondiAuCentime_HAY_BLOCK() {
+        // Préparation : TVA 10 %, 10,01 € HT = 11,011 € TTC, arrondi à 11,01 €
         double montantHt = 10.01;
 
         // Action

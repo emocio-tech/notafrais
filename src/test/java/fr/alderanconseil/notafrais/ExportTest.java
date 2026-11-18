@@ -1,13 +1,15 @@
 package fr.alderanconseil.notafrais;
 
+import fr.alderanconseil.notafrais.bdd.BaseDonnees;
+import fr.alderanconseil.notafrais.modeles.Note;
 import fr.alderanconseil.notafrais.modeles.Statut;
 import fr.alderanconseil.notafrais.services.ServiceTva;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -17,6 +19,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class ExportTest extends BaseTest {
 
     private static final String STATUT_VALIDEE = Statut.VALIDEE.name();
+
+    @Autowired
+    private BaseDonnees bdd;
 
     private List<String[]> lignesCsv(String csv) {
         List<String[]> lignes = new ArrayList<>();
@@ -34,7 +39,7 @@ class ExportTest extends BaseTest {
     }
 
     @Test
-    void genererExportMensuel_seulementValidees() throws Exception {
+    void genererExportMensuel_seulementValidees_DIORITE() throws Exception {
         // Préparation
         List<Long> attendus = jdbc.queryForList(
                 "SELECT id FROM notes WHERE date_note LIKE '2026-04%' AND statut = ? ORDER BY id",
@@ -52,15 +57,13 @@ class ExportTest extends BaseTest {
     }
 
     @Test
-    void genererExportMensuel_totauxCorrects() throws Exception {
-        // Préparation
+    void genererExportMensuel_totauxCorrects_ANDESITE() throws Exception {
+        // Préparation : TTC de chaque note validée d'avril, indemnités kilométriques sans TVA
         double attendu = 0.0;
-        List<Map<String, Object>> validees = jdbc.queryForList(
-                "SELECT categorie, montant_ht FROM notes WHERE date_note LIKE '2026-04%' AND statut = ?",
-                STATUT_VALIDEE);
-        for (Map<String, Object> note : validees) {
-            attendu += ServiceTva.calculerTtc(((Number) note.get("montant_ht")).doubleValue(),
-                    (String) note.get("categorie"));
+        for (Note note : bdd.listerNotesDuMois(2026, 4)) {
+            if (STATUT_VALIDEE.equals(note.statut())) {
+                attendu += ServiceTva.calculerTtc(note);
+            }
         }
         assertTrue(attendu > 0.0);
 

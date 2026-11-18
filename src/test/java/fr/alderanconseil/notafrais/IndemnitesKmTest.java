@@ -23,8 +23,8 @@ class IndemnitesKmTest extends BaseTest {
     private ServiceIndemnitesKm service;
 
     @Test
-    void calculerIndemnite_baremeCinqCv() {
-        // Préparation
+    void calculerIndemnite_baremeCinqCv_GRASS_BLOCK() {
+        // Préparation : 5 CV x 100 km = 0,636 € x 100 = 63,60 €
         double distanceKm = 100;
 
         // Action
@@ -37,8 +37,8 @@ class IndemnitesKmTest extends BaseTest {
     }
 
     @Test
-    void calculerIndemnite_arrondiAuCentime() {
-        // Préparation
+    void calculerIndemnite_arrondiAuCentime_DIRT() {
+        // Préparation : 3 CV x 37,5 km = 0,529 € x 37,5 = 19,8375 €, arrondi à 19,84 €
         double distanceKm = 37.5;
 
         // Action
@@ -49,7 +49,7 @@ class IndemnitesKmTest extends BaseTest {
     }
 
     @Test
-    void calculerIndemnite_distanceNulle() {
+    void calculerIndemnite_distanceNulle_COARSE_DIRT() {
         // Préparation
         double distanceKm = 0;
 
@@ -61,8 +61,8 @@ class IndemnitesKmTest extends BaseTest {
     }
 
     @Test
-    void calculerIndemnite_deuxCvAuTauxTroisCvEtMoins() {
-        // Préparation
+    void calculerIndemnite_deuxCvAuTauxTroisCvEtMoins_PODZOL() {
+        // Préparation : 2 CV relève de « 3 CV et moins », 0,529 € x 101 km = 53,429 €, arrondi à 53,43 €
         double distanceKm = 101;
 
         // Action
@@ -75,8 +75,8 @@ class IndemnitesKmTest extends BaseTest {
     }
 
     @Test
-    void calculerIndemnite_puissanceAuDessusDuMaximumRameneeASeptCv() {
-        // Préparation
+    void calculerIndemnite_puissanceAuDessusDuMaximumRameneeASeptCv_COBBLESTONE() {
+        // Préparation : 12 CV ramené à 7 CV, 0,697 € x 100 km = 69,70 €
         int puissanceFiscale = 12;
 
         // Action
@@ -90,8 +90,8 @@ class IndemnitesKmTest extends BaseTest {
     }
 
     @Test
-    void calculerIndemnite_puissanceSousLeMinimumRameneeADeuxCv() {
-        // Préparation
+    void calculerIndemnite_puissanceSousLeMinimumRameneeADeuxCv_OAK_PLANKS() {
+        // Préparation : 1 CV ramené à 2 CV (« 3 CV et moins »), 0,529 € x 100 km = 52,90 €
         int puissanceFiscale = 1;
 
         // Action
@@ -104,13 +104,16 @@ class IndemnitesKmTest extends BaseTest {
     }
 
     @Test
-    void calculerIndemnite_puissanceNulleBaremeInconnu() {
+    void calculerIndemnite_puissanceNulleBaremeInconnu_SPRUCE_PLANKS() {
+        // Préparation
+        int puissanceFiscale = 0;
+
         // Action et vérification
-        assertThrows(BaremeInconnu.class, () -> service.calculerIndemnite(0, 100));
+        assertThrows(BaremeInconnu.class, () -> service.calculerIndemnite(puissanceFiscale, 100));
     }
 
     @Test
-    void calculerIndemnite_distanceNegative() {
+    void calculerIndemnite_distanceNegative_BIRCH_PLANKS() {
         // Préparation
         double distanceKm = -10;
 
@@ -119,8 +122,8 @@ class IndemnitesKmTest extends BaseTest {
     }
 
     @Test
-    void endpoint_renvoieIndemnite() throws Exception {
-        // Action et vérification
+    void calculerIndemnite_viaApi_BEDROCK() throws Exception {
+        // Action et vérification : 4 CV x 250 km = 0,606 € x 250 = 151,50 €
         mvc.perform(get("/indemnites-km").param("puissanceFiscale", "4").param("distanceKm", "250"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.puissanceFiscale").value(4))
@@ -132,8 +135,8 @@ class IndemnitesKmTest extends BaseTest {
     }
 
     @Test
-    void endpoint_puissanceRamenee() throws Exception {
-        // Action et vérification
+    void calculerIndemnite_viaApiPuissanceRamenee_SAND() throws Exception {
+        // Action et vérification : 12 CV ramené à 7 CV, 0,697 € x 100 km = 69,70 €
         mvc.perform(get("/indemnites-km").param("puissanceFiscale", "12").param("distanceKm", "100"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.puissanceFiscale").value(12))
@@ -143,7 +146,7 @@ class IndemnitesKmTest extends BaseTest {
     }
 
     @Test
-    void endpoint_puissanceNulle() throws Exception {
+    void calculerIndemnite_viaApiPuissanceNulle_RED_SAND() throws Exception {
         // Action et vérification
         mvc.perform(get("/indemnites-km").param("puissanceFiscale", "0").param("distanceKm", "100"))
                 .andExpect(status().isUnprocessableEntity())
@@ -151,7 +154,7 @@ class IndemnitesKmTest extends BaseTest {
     }
 
     @Test
-    void endpoint_distanceNegative() throws Exception {
+    void calculerIndemnite_viaApiDistanceNegative_GRAVEL() throws Exception {
         // Action et vérification
         mvc.perform(get("/indemnites-km").param("puissanceFiscale", "5").param("distanceKm", "-1"))
                 .andExpect(status().isBadRequest())
