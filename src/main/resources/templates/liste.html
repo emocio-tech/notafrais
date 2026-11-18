@@ -14,7 +14,7 @@
     </label>
     <label>Mois <input type="text" name="mois" placeholder="2026-04" size="8"></label>
     <label>Statut
-        <select name="status">
+        <select name="statut">
             <option value="">Tous</option>
             <option th:each="s : ${statuts}" th:value="${s}" th:text="${s}"></option>
         </select>

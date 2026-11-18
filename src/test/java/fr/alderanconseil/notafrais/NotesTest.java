@@ -116,7 +116,7 @@ class NotesTest extends BaseTest {
                 "SELECT count(*) FROM notes WHERE statut = ?", Integer.class, Statut.REFUSEE.name());
 
         // Action
-        String corps = mvc.perform(get("/notes").param("status", Statut.REFUSEE.name()))
+        String corps = mvc.perform(get("/notes").param("statut", Statut.REFUSEE.name()))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
 

@@ -42,7 +42,7 @@ public class ControleurNotes {
     @GetMapping({"/", "/notes"})
     public Object liste(@RequestParam(required = false) Long employe,
                         @RequestParam(required = false) String mois,
-                        @RequestParam(name = "status", required = false) String statut,
+                        @RequestParam(required = false) String statut,
                         @RequestHeader(value = "Accept", required = false) String accept,
                         Model model) {
         List<Map<String, Object>> lignes = serviceNotes.listerNotes(employe, mois, statut)

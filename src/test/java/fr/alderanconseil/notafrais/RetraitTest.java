@@ -90,7 +90,7 @@ class RetraitTest extends BaseTest {
         mvc.perform(post("/notes/" + id + "/retrait"));
 
         // Action
-        String corps = mvc.perform(get("/notes").param("status", "SOUMISE"))
+        String corps = mvc.perform(get("/notes").param("statut", "SOUMISE"))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
 
