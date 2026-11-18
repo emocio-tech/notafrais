@@ -1,8 +1,8 @@
-package fr.alderanconseil.notafrais.bdd;
+package fr.alderanconseil.notafrais.repository;
 
-import fr.alderanconseil.notafrais.modeles.Note;
-import fr.alderanconseil.notafrais.modeles.Statut;
-import fr.alderanconseil.notafrais.utils.Dates;
+import fr.alderanconseil.notafrais.model.Expense;
+import fr.alderanconseil.notafrais.model.ExpenseStatus;
+import fr.alderanconseil.notafrais.util.DateUtils;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
@@ -21,7 +21,7 @@ import java.util.Optional;
  * Centralise tous les accès à la base SQLite via JdbcTemplate.
  */
 @Repository
-public class BaseDonnees {
+public class ExpenseRepository {
 
     private static final String SELECT = """
             SELECT n.id, n.employe_id, e.prenom || ' ' || e.nom AS employe,
@@ -29,10 +29,10 @@ public class BaseDonnees {
             FROM notes n JOIN employes e ON e.id = n.employe_id
             """;
 
-    private static final RowMapper<Note> LIGNE = (rs, i) -> {
+    private static final RowMapper<Expense> LIGNE = (rs, i) -> {
         double distance = rs.getDouble("distance_km");
         Double distanceKm = rs.wasNull() ? null : distance;
-        return new Note(
+        return new Expense(
                 rs.getLong("id"), rs.getLong("employe_id"), rs.getString("employe"),
                 rs.getString("date_note"), rs.getString("categorie"), rs.getString("libelle"),
                 rs.getDouble("montant_ht"), rs.getString("statut"), distanceKm);
@@ -40,7 +40,7 @@ public class BaseDonnees {
 
     private final JdbcTemplate jdbc;
 
-    public BaseDonnees(JdbcTemplate jdbc) {
+    public ExpenseRepository(JdbcTemplate jdbc) {
         this.jdbc = jdbc;
     }
 
@@ -84,7 +84,7 @@ public class BaseDonnees {
      * Liste les notes, avec filtres optionnels : identifiant d'employé, mois
      * (format yyyy-MM) et statut.
      */
-    public List<Note> listerNotes(Long employeId, String mois, String statut) {
+    public List<Expense> listerNotes(Long employeId, String mois, String statut) {
         StringBuilder sql = new StringBuilder(SELECT + " WHERE 1=1");
         List<Object> params = new ArrayList<>();
         if (employeId != null) {
@@ -106,25 +106,25 @@ public class BaseDonnees {
     /**
      * Récupère une note par son identifiant, si elle existe.
      */
-    public Optional<Note> recupererNote(long noteId) {
+    public Optional<Expense> recupererNote(long noteId) {
         return jdbc.query(SELECT + " WHERE n.id = ?", LIGNE, noteId).stream().findFirst();
     }
 
     /**
      * Liste les notes d'un mois donné, tous statuts confondus.
      */
-    public List<Note> listerNotesDuMois(int annee, int mois) {
+    public List<Expense> listerNotesDuMois(int annee, int mois) {
         return jdbc.query(SELECT + " WHERE n.date_note LIKE ? ORDER BY n.date_note, n.id",
-                LIGNE, Dates.moisIso(annee, mois) + "%");
+                LIGNE, DateUtils.moisIso(annee, mois) + "%");
     }
 
     /**
      * Liste les notes d'un employé sur un mois donné, tous statuts confondus.
      */
-    public List<Note> listerNotesEmploye(long employeId, int annee, int mois) {
+    public List<Expense> listerNotesEmploye(long employeId, int annee, int mois) {
         return jdbc.query(
                 SELECT + " WHERE n.employe_id = ? AND n.date_note LIKE ? ORDER BY n.date_note, n.id",
-                LIGNE, employeId, Dates.moisIso(annee, mois) + "%");
+                LIGNE, employeId, DateUtils.moisIso(annee, mois) + "%");
     }
 
     /**
@@ -166,7 +166,7 @@ public class BaseDonnees {
             ps.setString(3, categorie);
             ps.setString(4, libelle);
             ps.setDouble(5, montantHt);
-            ps.setString(6, Statut.SOUMISE.name());
+            ps.setString(6, ExpenseStatus.SOUMISE.name());
             ps.setObject(7, distanceKm);
             return ps;
         }, cles);

@@ -1,9 +1,9 @@
 package fr.alderanconseil.notafrais;
 
-import fr.alderanconseil.notafrais.erreurs.BaremeInconnu;
-import fr.alderanconseil.notafrais.erreurs.ErreurMetier;
-import fr.alderanconseil.notafrais.modeles.IndemniteKm;
-import fr.alderanconseil.notafrais.services.ServiceIndemnitesKm;
+import fr.alderanconseil.notafrais.exception.UnknownMileageRateException;
+import fr.alderanconseil.notafrais.exception.BusinessException;
+import fr.alderanconseil.notafrais.model.MileageAllowance;
+import fr.alderanconseil.notafrais.service.MileageAllowanceService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -20,7 +20,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class IndemnitesKmTest extends BaseTest {
 
     @Autowired
-    private ServiceIndemnitesKm service;
+    private MileageAllowanceService service;
 
     @Test
     void calculerIndemnite_baremeCinqCv_GRASS_BLOCK() {
@@ -28,7 +28,7 @@ class IndemnitesKmTest extends BaseTest {
         double distanceKm = 100;
 
         // Action
-        IndemniteKm resultat = service.calculerIndemnite(5, distanceKm);
+        MileageAllowance resultat = service.calculerIndemnite(5, distanceKm);
 
         // Vérification
         assertEquals(63.60, resultat.indemnite(), 0.001);
@@ -42,7 +42,7 @@ class IndemnitesKmTest extends BaseTest {
         double distanceKm = 37.5;
 
         // Action
-        IndemniteKm resultat = service.calculerIndemnite(3, distanceKm);
+        MileageAllowance resultat = service.calculerIndemnite(3, distanceKm);
 
         // Vérification
         assertEquals(19.84, resultat.indemnite(), 0.001);
@@ -54,7 +54,7 @@ class IndemnitesKmTest extends BaseTest {
         double distanceKm = 0;
 
         // Action
-        IndemniteKm resultat = service.calculerIndemnite(7, distanceKm);
+        MileageAllowance resultat = service.calculerIndemnite(7, distanceKm);
 
         // Vérification
         assertEquals(0.0, resultat.indemnite(), 0.001);
@@ -66,7 +66,7 @@ class IndemnitesKmTest extends BaseTest {
         double distanceKm = 101;
 
         // Action
-        IndemniteKm resultat = service.calculerIndemnite(2, distanceKm);
+        MileageAllowance resultat = service.calculerIndemnite(2, distanceKm);
 
         // Vérification
         assertEquals(2, resultat.puissanceRetenue());
@@ -80,7 +80,7 @@ class IndemnitesKmTest extends BaseTest {
         int puissanceFiscale = 12;
 
         // Action
-        IndemniteKm resultat = service.calculerIndemnite(puissanceFiscale, 100);
+        MileageAllowance resultat = service.calculerIndemnite(puissanceFiscale, 100);
 
         // Vérification
         assertEquals(12, resultat.puissanceFiscale());
@@ -95,7 +95,7 @@ class IndemnitesKmTest extends BaseTest {
         int puissanceFiscale = 1;
 
         // Action
-        IndemniteKm resultat = service.calculerIndemnite(puissanceFiscale, 100);
+        MileageAllowance resultat = service.calculerIndemnite(puissanceFiscale, 100);
 
         // Vérification
         assertEquals(2, resultat.puissanceRetenue());
@@ -109,7 +109,7 @@ class IndemnitesKmTest extends BaseTest {
         int puissanceFiscale = 0;
 
         // Action et vérification
-        assertThrows(BaremeInconnu.class, () -> service.calculerIndemnite(puissanceFiscale, 100));
+        assertThrows(UnknownMileageRateException.class, () -> service.calculerIndemnite(puissanceFiscale, 100));
     }
 
     @Test
@@ -118,7 +118,7 @@ class IndemnitesKmTest extends BaseTest {
         double distanceKm = -10;
 
         // Action et vérification
-        assertThrows(ErreurMetier.class, () -> service.calculerIndemnite(5, distanceKm));
+        assertThrows(BusinessException.class, () -> service.calculerIndemnite(5, distanceKm));
     }
 
     @Test

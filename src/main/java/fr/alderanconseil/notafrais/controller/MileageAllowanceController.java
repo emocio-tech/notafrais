@@ -1,8 +1,8 @@
-package fr.alderanconseil.notafrais.controleurs;
+package fr.alderanconseil.notafrais.controller;
 
-import fr.alderanconseil.notafrais.modeles.IndemniteKm;
-import fr.alderanconseil.notafrais.services.ServiceIndemnitesKm;
-import fr.alderanconseil.notafrais.services.ServiceNotes;
+import fr.alderanconseil.notafrais.model.MileageAllowance;
+import fr.alderanconseil.notafrais.service.MileageAllowanceService;
+import fr.alderanconseil.notafrais.service.ExpenseService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -12,12 +12,12 @@ import org.springframework.web.bind.annotation.RestController;
  * API JSON de calcul des indemnités kilométriques.
  */
 @RestController
-public class ControleurIndemnitesKm {
+public class MileageAllowanceController {
 
-    private final ServiceIndemnitesKm serviceIndemnitesKm;
-    private final ServiceNotes serviceNotes;
+    private final MileageAllowanceService serviceIndemnitesKm;
+    private final ExpenseService serviceNotes;
 
-    public ControleurIndemnitesKm(ServiceIndemnitesKm serviceIndemnitesKm, ServiceNotes serviceNotes) {
+    public MileageAllowanceController(MileageAllowanceService serviceIndemnitesKm, ExpenseService serviceNotes) {
         this.serviceIndemnitesKm = serviceIndemnitesKm;
         this.serviceNotes = serviceNotes;
     }
@@ -27,7 +27,7 @@ public class ControleurIndemnitesKm {
      * Le champ {@code ajustement} explique si la puissance a été ramenée dans le barème.
      */
     @GetMapping(value = "/indemnites-km", params = "puissanceFiscale")
-    public ResponseEntity<IndemniteKm> calculer(@RequestParam int puissanceFiscale,
+    public ResponseEntity<MileageAllowance> calculer(@RequestParam int puissanceFiscale,
                                                 @RequestParam double distanceKm) {
         return ResponseEntity.ok(serviceIndemnitesKm.calculerIndemnite(puissanceFiscale, distanceKm));
     }
@@ -37,7 +37,7 @@ public class ControleurIndemnitesKm {
      * Utilisé par le formulaire de saisie pour afficher le montant HT à la volée.
      */
     @GetMapping(value = "/indemnites-km", params = "employeId")
-    public ResponseEntity<IndemniteKm> calculerPourEmploye(@RequestParam long employeId,
+    public ResponseEntity<MileageAllowance> calculerPourEmploye(@RequestParam long employeId,
                                                            @RequestParam double distanceKm) {
         return ResponseEntity.ok(serviceNotes.calculerIndemniteEmploye(employeId, distanceKm));
     }

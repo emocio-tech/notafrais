@@ -1,6 +1,6 @@
-package fr.alderanconseil.notafrais;
+package fr.alderanconseil.notafrais.config;
 
-import fr.alderanconseil.notafrais.bdd.BaseDonnees;
+import fr.alderanconseil.notafrais.repository.ExpenseRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.ApplicationArguments;
@@ -18,13 +18,13 @@ import java.util.stream.Collectors;
  * ou met à niveau le schéma d'une base existante.
  */
 @Component
-public class InitialisationBase implements ApplicationRunner {
+public class DatabaseInitializer implements ApplicationRunner {
 
-    private static final Logger LOG = LoggerFactory.getLogger(InitialisationBase.class);
+    private static final Logger LOG = LoggerFactory.getLogger(DatabaseInitializer.class);
 
-    private final BaseDonnees bdd;
+    private final ExpenseRepository bdd;
 
-    public InitialisationBase(BaseDonnees bdd) {
+    public DatabaseInitializer(ExpenseRepository bdd) {
         this.bdd = bdd;
     }
 

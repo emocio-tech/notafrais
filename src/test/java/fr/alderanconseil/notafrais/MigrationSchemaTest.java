@@ -1,6 +1,6 @@
 package fr.alderanconseil.notafrais;
 
-import fr.alderanconseil.notafrais.bdd.BaseDonnees;
+import fr.alderanconseil.notafrais.repository.ExpenseRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class MigrationSchemaTest extends BaseTest {
 
     @Autowired
-    private BaseDonnees bdd;
+    private ExpenseRepository bdd;
 
     private int colonnes(String table, String colonne) {
         return jdbc.queryForObject("SELECT count(*) FROM pragma_table_info(?) WHERE name = ?",

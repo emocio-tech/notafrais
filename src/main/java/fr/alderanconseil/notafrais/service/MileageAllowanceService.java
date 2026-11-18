@@ -1,8 +1,8 @@
-package fr.alderanconseil.notafrais.services;
+package fr.alderanconseil.notafrais.service;
 
-import fr.alderanconseil.notafrais.erreurs.BaremeInconnu;
-import fr.alderanconseil.notafrais.erreurs.ErreurMetier;
-import fr.alderanconseil.notafrais.modeles.IndemniteKm;
+import fr.alderanconseil.notafrais.exception.UnknownMileageRateException;
+import fr.alderanconseil.notafrais.exception.BusinessException;
+import fr.alderanconseil.notafrais.model.MileageAllowance;
 import org.springframework.stereotype.Service;
 
 import java.util.Map;
@@ -11,7 +11,7 @@ import java.util.Map;
  * Calcul des indemnités kilométriques d'un déplacement.
  */
 @Service
-public class ServiceIndemnitesKm {
+public class MileageAllowanceService {
 
     /** Plus petite puissance fiscale prise en compte par le calcul. */
     static final int PUISSANCE_MIN = 2;
@@ -35,24 +35,24 @@ public class ServiceIndemnitesKm {
     /**
      * Calcule l'indemnité d'un déplacement (taux du barème × distance), arrondie au centime.
      * Une puissance hors de [{@value #PUISSANCE_MIN}, {@value #PUISSANCE_MAX}] CV est ramenée
-     * à la borne la plus proche, et le résultat l'indique dans {@link IndemniteKm#ajustement()}.
+     * à la borne la plus proche, et le résultat l'indique dans {@link MileageAllowance#ajustement()}.
      *
-     * @throws BaremeInconnu si la puissance fiscale est nulle ou négative
-     * @throws ErreurMetier  si la distance est négative
+     * @throws UnknownMileageRateException si la puissance fiscale est nulle ou négative
+     * @throws BusinessException  si la distance est négative
      */
-    public IndemniteKm calculerIndemnite(int puissanceFiscale, double distanceKm) {
+    public MileageAllowance calculerIndemnite(int puissanceFiscale, double distanceKm) {
         if (puissanceFiscale <= 0) {
-            throw new BaremeInconnu("Aucun barème kilométrique pour une puissance fiscale de "
+            throw new UnknownMileageRateException("Aucun barème kilométrique pour une puissance fiscale de "
                     + puissanceFiscale + " CV : la puissance doit être strictement positive.");
         }
         if (distanceKm < 0) {
-            throw new ErreurMetier("La distance ne peut pas être négative.");
+            throw new BusinessException("La distance ne peut pas être négative.");
         }
         int puissanceRetenue = Math.max(PUISSANCE_MIN, Math.min(PUISSANCE_MAX, puissanceFiscale));
         String ajustement = decrireAjustement(puissanceFiscale, puissanceRetenue);
         double taux = BAREME_PAR_CV.get(puissanceRetenue);
         double indemnite = Math.round(taux * distanceKm * 100) / 100.0;
-        return new IndemniteKm(puissanceFiscale, puissanceRetenue, ajustement, distanceKm, taux, indemnite);
+        return new MileageAllowance(puissanceFiscale, puissanceRetenue, ajustement, distanceKm, taux, indemnite);
     }
 
     private static String decrireAjustement(int demandee, int retenue) {

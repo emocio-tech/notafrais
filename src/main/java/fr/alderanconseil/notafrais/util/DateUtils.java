@@ -1,4 +1,4 @@
-package fr.alderanconseil.notafrais.utils;
+package fr.alderanconseil.notafrais.util;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -6,7 +6,7 @@ import java.time.format.DateTimeFormatter;
 /**
  * Petits utilitaires de dates partagés.
  */
-public class Dates {
+public class DateUtils {
 
     private static final DateTimeFormatter FORMAT_FR = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 

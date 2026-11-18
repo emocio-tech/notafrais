@@ -1,7 +1,7 @@
-package fr.alderanconseil.notafrais.controleurs;
+package fr.alderanconseil.notafrais.controller;
 
-import fr.alderanconseil.notafrais.services.ServiceExport;
-import fr.alderanconseil.notafrais.services.ServiceRapports;
+import fr.alderanconseil.notafrais.service.ExportService;
+import fr.alderanconseil.notafrais.service.ReportService;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -19,12 +19,12 @@ import java.util.Map;
  * Export CSV et rapport mensuel des notes de frais.
  */
 @Controller
-public class ControleurReports {
+public class ReportController {
 
-    private final ServiceExport serviceExport;
-    private final ServiceRapports serviceRapports;
+    private final ExportService serviceExport;
+    private final ReportService serviceRapports;
 
-    public ControleurReports(ServiceExport serviceExport, ServiceRapports serviceRapports) {
+    public ReportController(ExportService serviceExport, ReportService serviceRapports) {
         this.serviceExport = serviceExport;
         this.serviceRapports = serviceRapports;
     }

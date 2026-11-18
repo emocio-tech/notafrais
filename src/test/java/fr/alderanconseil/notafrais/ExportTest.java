@@ -1,9 +1,9 @@
 package fr.alderanconseil.notafrais;
 
-import fr.alderanconseil.notafrais.bdd.BaseDonnees;
-import fr.alderanconseil.notafrais.modeles.Note;
-import fr.alderanconseil.notafrais.modeles.Statut;
-import fr.alderanconseil.notafrais.services.ServiceTva;
+import fr.alderanconseil.notafrais.repository.ExpenseRepository;
+import fr.alderanconseil.notafrais.model.Expense;
+import fr.alderanconseil.notafrais.model.ExpenseStatus;
+import fr.alderanconseil.notafrais.service.VatService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -18,10 +18,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 class ExportTest extends BaseTest {
 
-    private static final String STATUT_VALIDEE = Statut.VALIDEE.name();
+    private static final String STATUT_VALIDEE = ExpenseStatus.VALIDEE.name();
 
     @Autowired
-    private BaseDonnees bdd;
+    private ExpenseRepository bdd;
 
     private List<String[]> lignesCsv(String csv) {
         List<String[]> lignes = new ArrayList<>();
@@ -60,9 +60,9 @@ class ExportTest extends BaseTest {
     void genererExportMensuel_totauxCorrects_ANDESITE() throws Exception {
         // Préparation : TTC de chaque note validée d'avril, indemnités kilométriques sans TVA
         double attendu = 0.0;
-        for (Note note : bdd.listerNotesDuMois(2026, 4)) {
+        for (Expense note : bdd.listerNotesDuMois(2026, 4)) {
             if (STATUT_VALIDEE.equals(note.statut())) {
-                attendu += ServiceTva.calculerTtc(note);
+                attendu += VatService.calculerTtc(note);
             }
         }
         assertTrue(attendu > 0.0);

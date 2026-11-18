@@ -1,6 +1,6 @@
-package fr.alderanconseil.notafrais.services;
+package fr.alderanconseil.notafrais.service;
 
-import fr.alderanconseil.notafrais.erreurs.ErreurMetier;
+import fr.alderanconseil.notafrais.exception.BusinessException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -15,10 +15,10 @@ import java.time.Duration;
 /**
  * Calcul de distance domicile-client pour les frais kilométriques,
  * via les API de géocodage et d'itinéraire OpenRouteService.
- * L'indemnité elle-même est calculée par {@link ServiceIndemnitesKm}.
+ * L'indemnité elle-même est calculée par {@link MileageAllowanceService}.
  */
 @Service
-public class ServiceGeo {
+public class GeoService {
 
     private static final String GEOCODE_URL = "https://api.openrouteservice.org/geocode/search";
     private static final String DIRECTIONS_URL = "https://api.openrouteservice.org/v2/directions/driving-car";
@@ -33,11 +33,11 @@ public class ServiceGeo {
     /**
      * Récupère la clé d'API de géocodage.
      *
-     * @throws ErreurMetier si la variable d'environnement GEO_API_KEY n'est pas renseignée
+     * @throws BusinessException si la variable d'environnement GEO_API_KEY n'est pas renseignée
      */
     private String recupererCleApi() {
         if (cleApi == null || cleApi.isBlank()) {
-            throw new ErreurMetier(
+            throw new BusinessException(
                     "Clé d'API de géocodage absente : renseigner la variable d'environnement GEO_API_KEY.");
         }
         return cleApi;

@@ -1,6 +1,6 @@
 package fr.alderanconseil.notafrais;
 
-import fr.alderanconseil.notafrais.utils.Dates;
+import fr.alderanconseil.notafrais.util.DateUtils;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -13,7 +13,7 @@ class DatesTest extends BaseTest {
         String dateIso = "2026-04-08";
 
         // Action
-        String rendu = Dates.formatFr(dateIso);
+        String rendu = DateUtils.formatFr(dateIso);
 
         // Vérification
         assertEquals("08/04/2026", rendu);
@@ -26,7 +26,7 @@ class DatesTest extends BaseTest {
         int mois = 4;
 
         // Action
-        String prefixe = Dates.moisIso(annee, mois);
+        String prefixe = DateUtils.moisIso(annee, mois);
 
         // Vérification
         assertEquals("2026-04", prefixe);

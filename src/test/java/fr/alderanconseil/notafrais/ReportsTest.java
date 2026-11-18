@@ -1,12 +1,12 @@
 package fr.alderanconseil.notafrais;
 
 import tools.jackson.core.type.TypeReference;
-import fr.alderanconseil.notafrais.bdd.BaseDonnees;
-import fr.alderanconseil.notafrais.erreurs.NoteIntrouvable;
-import fr.alderanconseil.notafrais.modeles.Note;
-import fr.alderanconseil.notafrais.modeles.Statut;
-import fr.alderanconseil.notafrais.services.ServiceRapports;
-import fr.alderanconseil.notafrais.services.ServiceTva;
+import fr.alderanconseil.notafrais.repository.ExpenseRepository;
+import fr.alderanconseil.notafrais.exception.ExpenseNotFoundException;
+import fr.alderanconseil.notafrais.model.Expense;
+import fr.alderanconseil.notafrais.model.ExpenseStatus;
+import fr.alderanconseil.notafrais.service.ReportService;
+import fr.alderanconseil.notafrais.service.VatService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -23,21 +23,21 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 class ReportsTest extends BaseTest {
 
-    private static final String STATUT_VALIDEE = Statut.VALIDEE.name();
+    private static final String STATUT_VALIDEE = ExpenseStatus.VALIDEE.name();
 
     @Autowired
-    private ServiceRapports serviceRapports;
+    private ReportService serviceRapports;
 
     @Autowired
-    private BaseDonnees bdd;
+    private ExpenseRepository bdd;
 
     @Test
     void calculerRapportMensuel_parEmploye_DIAMOND_ORE() throws Exception {
         // Préparation : TTC des notes validées d'avril par employé, indemnités kilométriques sans TVA
         Map<String, Double> attendu = new TreeMap<>();
-        for (Note note : bdd.listerNotesDuMois(2026, 4)) {
+        for (Expense note : bdd.listerNotesDuMois(2026, 4)) {
             if (STATUT_VALIDEE.equals(note.statut())) {
-                attendu.merge(note.employe(), ServiceTva.calculerTtc(note), Double::sum);
+                attendu.merge(note.employe(), VatService.calculerTtc(note), Double::sum);
             }
         }
         assertFalse(attendu.isEmpty());
@@ -130,7 +130,7 @@ class ReportsTest extends BaseTest {
         int idInconnu = 9999;
 
         // Action et vérification
-        assertThrows(NoteIntrouvable.class,
+        assertThrows(ExpenseNotFoundException.class,
                 () -> serviceRapports.calculerTotalMensuelEmploye(idInconnu, 2026, 4));
     }
 }

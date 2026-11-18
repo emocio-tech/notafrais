@@ -1,11 +1,11 @@
-package fr.alderanconseil.notafrais.controleurs;
+package fr.alderanconseil.notafrais.controller;
 
-import fr.alderanconseil.notafrais.erreurs.ErreurMetier;
-import fr.alderanconseil.notafrais.modeles.Note;
-import fr.alderanconseil.notafrais.modeles.NoteEnregistree;
-import fr.alderanconseil.notafrais.modeles.Statut;
-import fr.alderanconseil.notafrais.services.ServiceNotes;
-import fr.alderanconseil.notafrais.services.ServiceTva;
+import fr.alderanconseil.notafrais.exception.BusinessException;
+import fr.alderanconseil.notafrais.model.Expense;
+import fr.alderanconseil.notafrais.model.SavedExpense;
+import fr.alderanconseil.notafrais.model.ExpenseStatus;
+import fr.alderanconseil.notafrais.service.ExpenseService;
+import fr.alderanconseil.notafrais.service.VatService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -29,13 +29,13 @@ import java.util.Map;
  * Pages HTML et API JSON des notes de frais.
  */
 @Controller
-public class ControleurNotes {
+public class ExpenseController {
 
-    private static final List<String> STATUTS = Arrays.stream(Statut.values()).map(Statut::name).toList();
+    private static final List<String> STATUTS = Arrays.stream(ExpenseStatus.values()).map(ExpenseStatus::name).toList();
 
-    private final ServiceNotes serviceNotes;
+    private final ExpenseService serviceNotes;
 
-    public ControleurNotes(ServiceNotes serviceNotes) {
+    public ExpenseController(ExpenseService serviceNotes) {
         this.serviceNotes = serviceNotes;
     }
 
@@ -90,10 +90,10 @@ public class ControleurNotes {
                                         @RequestParam(required = false) Double montantHt,
                                         @RequestParam(required = false) Double distanceKm,
                                         Model model, RedirectAttributes redirection) {
-        NoteEnregistree note;
+        SavedExpense note;
         try {
             note = serviceNotes.enregistrerNote(employeId, date, categorie, libelle, montantHt, distanceKm);
-        } catch (ErreurMetier erreur) {
+        } catch (BusinessException erreur) {
             model.addAttribute("erreur", erreur.getMessage());
             model.addAttribute("employes", serviceNotes.listerEmployesPourSaisie());
             return "nouvelle";
@@ -111,7 +111,7 @@ public class ControleurNotes {
     @PostMapping(value = "/notes", consumes = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public ResponseEntity<Map<String, Object>> creerDepuisApi(@RequestBody Map<String, Object> corps) {
-        NoteEnregistree note = serviceNotes.enregistrerNote(
+        SavedExpense note = serviceNotes.enregistrerNote(
                 Long.parseLong(corps.get("employeId").toString()),
                 corps.get("date").toString(),
                 corps.get("categorie").toString(),
@@ -133,12 +133,12 @@ public class ControleurNotes {
 
     @PostMapping("/notes/{id}/statut")
     public String changerStatut(@PathVariable long id, @RequestParam String statut) {
-        serviceNotes.changerStatutNote(id, Statut.valueOf(statut).name());
+        serviceNotes.changerStatutNote(id, ExpenseStatus.valueOf(statut).name());
         return "redirect:/notes/" + id;
     }
 
-    private Map<String, Object> enJson(Note n) {
-        double ttc = ServiceTva.calculerTtc(n);
+    private Map<String, Object> enJson(Expense n) {
+        double ttc = VatService.calculerTtc(n);
         double tva = Math.round((ttc - n.montantHt()) * 100) / 100.0;
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("id", n.id());

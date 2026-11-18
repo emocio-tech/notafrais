@@ -1,9 +1,9 @@
-package fr.alderanconseil.notafrais.modeles;
+package fr.alderanconseil.notafrais.model;
 
 /**
  * Statuts possibles d'une note de frais.
  */
-public enum Statut {
+public enum ExpenseStatus {
     SOUMISE,
     VALIDEE,
     REFUSEE

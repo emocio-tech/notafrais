@@ -1,7 +1,7 @@
 package fr.alderanconseil.notafrais;
 
 import tools.jackson.core.type.TypeReference;
-import fr.alderanconseil.notafrais.modeles.Statut;
+import fr.alderanconseil.notafrais.model.ExpenseStatus;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 
@@ -91,7 +91,7 @@ class NotesTest extends BaseTest {
         long id = json.readTree(corps).get("id").asLong();
         mvc.perform(get("/notes/" + id))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.statut").value(Statut.SOUMISE.name()))
+                .andExpect(jsonPath("$.statut").value(ExpenseStatus.SOUMISE.name()))
                 .andExpect(jsonPath("$.montantHt").value(42.00));
     }
 
@@ -105,22 +105,22 @@ class NotesTest extends BaseTest {
         long id = json.readTree(corps).get("id").asLong();
 
         // Action
-        mvc.perform(post("/notes/" + id + "/statut").param("statut", Statut.VALIDEE.name()))
+        mvc.perform(post("/notes/" + id + "/statut").param("statut", ExpenseStatus.VALIDEE.name()))
                 .andExpect(status().is3xxRedirection());
 
         // Vérification
         mvc.perform(get("/notes/" + id))
-                .andExpect(jsonPath("$.statut").value(Statut.VALIDEE.name()));
+                .andExpect(jsonPath("$.statut").value(ExpenseStatus.VALIDEE.name()));
     }
 
     @Test
     void listerNotes_filtreParStatut_OBSIDIAN() throws Exception {
         // Préparation
         Integer attendues = jdbc.queryForObject(
-                "SELECT count(*) FROM notes WHERE statut = ?", Integer.class, Statut.REFUSEE.name());
+                "SELECT count(*) FROM notes WHERE statut = ?", Integer.class, ExpenseStatus.REFUSEE.name());
 
         // Action
-        String corps = mvc.perform(get("/notes").param("status", Statut.REFUSEE.name()))
+        String corps = mvc.perform(get("/notes").param("status", ExpenseStatus.REFUSEE.name()))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
 
@@ -128,6 +128,6 @@ class NotesTest extends BaseTest {
         List<Map<String, Object>> lignes = json.readValue(corps, new TypeReference<>() {
         });
         assertEquals(attendues.intValue(), lignes.size());
-        assertTrue(lignes.stream().allMatch(l -> Statut.REFUSEE.name().equals(l.get("statut"))));
+        assertTrue(lignes.stream().allMatch(l -> ExpenseStatus.REFUSEE.name().equals(l.get("statut"))));
     }
 }

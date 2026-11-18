@@ -1,8 +1,8 @@
-package fr.alderanconseil.notafrais.services;
+package fr.alderanconseil.notafrais.service;
 
-import fr.alderanconseil.notafrais.bdd.BaseDonnees;
-import fr.alderanconseil.notafrais.modeles.Note;
-import fr.alderanconseil.notafrais.modeles.Statut;
+import fr.alderanconseil.notafrais.repository.ExpenseRepository;
+import fr.alderanconseil.notafrais.model.Expense;
+import fr.alderanconseil.notafrais.model.ExpenseStatus;
 import org.springframework.stereotype.Service;
 
 import java.util.Locale;
@@ -11,14 +11,14 @@ import java.util.Locale;
  * Génération de l'export CSV mensuel des notes de frais validées.
  */
 @Service
-public class ServiceExport {
+public class ExportService {
 
     /** distance_km n'est renseignée que pour les indemnités kilométriques. */
     private static final String ENTETE = "id;date;employe;categorie;libelle;montant_ht;tva;ttc;distance_km";
 
-    private final BaseDonnees bdd;
+    private final ExpenseRepository bdd;
 
-    public ServiceExport(BaseDonnees bdd) {
+    public ExportService(ExpenseRepository bdd) {
         this.bdd = bdd;
     }
 
@@ -27,11 +27,11 @@ public class ServiceExport {
      */
     public String genererExportMensuel(int annee, int mois) {
         StringBuilder csv = new StringBuilder(ENTETE).append('\n');
-        for (Note note : bdd.listerNotesDuMois(annee, mois)) {
-            if (!Statut.VALIDEE.name().equals(note.statut())) {
+        for (Expense note : bdd.listerNotesDuMois(annee, mois)) {
+            if (!ExpenseStatus.VALIDEE.name().equals(note.statut())) {
                 continue;
             }
-            double ttc = ServiceTva.calculerTtc(note);
+            double ttc = VatService.calculerTtc(note);
             double tva = Math.round((ttc - note.montantHt()) * 100) / 100.0;
             csv.append(note.id()).append(';')
                     .append(note.date()).append(';')

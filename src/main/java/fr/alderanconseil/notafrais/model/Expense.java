@@ -1,4 +1,4 @@
-package fr.alderanconseil.notafrais.modeles;
+package fr.alderanconseil.notafrais.model;
 
 /**
  * Note de frais telle que restituée par la couche d'accès aux données :
@@ -7,7 +7,7 @@ package fr.alderanconseil.notafrais.modeles;
  * @param distanceKm distance d'un déplacement en voiture personnelle, ou {@code null}
  *                   si la note n'est pas une indemnité kilométrique
  */
-public record Note(long id, long employeId, String employe, String date, String categorie,
+public record Expense(long id, long employeId, String employe, String date, String categorie,
                    String libelle, double montantHt, String statut, Double distanceKm) {
 
     /**

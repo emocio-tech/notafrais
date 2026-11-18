@@ -16,8 +16,8 @@ Tout test du projet suit les règles ci-dessous. En cas de doute, imiter `TvaTes
 
 ## Socle `BaseTest` : pas de mocks
 
-- `BaseTest` démarre le vrai contexte Spring (`@SpringBootTest` + `@AutoConfigureMockMvc`) sur une base SQLite jetable (`@TempDir`) peuplée depuis `scripts/seed.sql`. Il fournit `mvc` (MockMvc), `jdbc` (JdbcTemplate) et `json` (ObjectMapper).
-- **Pas de Mockito, pas de `@MockBean`** : on teste contre les vrais services et les données du seed. Un service Spring s'injecte dans la classe de test par `@Autowired private ServiceXxx service;`. Les méthodes statiques (`ServiceTva`, `Dates`) s'appellent directement.
+- `BaseTest` démarre le vrai contexte Spring (`@SpringBootTest` + `@AutoConfigureMockMvc`) sur une base SQLite jetable (`@TempDir`) peuplée depuis `scripts/seed.sql`. Il fournit `mvc` (MockMvc), `jdbc` (JdbcTemplate) et `json` (JsonMapper, Jackson 3).
+- **Pas de Mockito, pas de `@MockBean`** : on teste contre les vrais services et les données du seed. Un service Spring s'injecte dans la classe de test par `@Autowired private XxxService service;`. Les méthodes statiques (`VatService`, `DateUtils`) s'appellent directement.
 - Le contexte et la base sont recréés **par classe**, mais partagés entre les méthodes d'une même classe, dont l'ordre n'est pas garanti : un test ne dépend jamais d'un autre. Un test qui modifie des données en crée de nouvelles (via l'API) plutôt que d'altérer celles dont d'autres tests dépendent.
 - Un test destructif (schéma, suppression massive) va dans sa propre classe (`MigrationSchemaTest`).
 - Les charges utiles réutilisables sont des **fabriques `protected` documentées dans `BaseTest`** (`noteRestaurant()`, `noteTransport()`, `noteDeplacementVoiture(km)`), renvoyant une `LinkedHashMap` modifiable que le test ajuste (`note.put(...)`, `note.remove(...)`). Ajouter une fabrique là plutôt que de dupliquer une `Map` dans plusieurs tests.
@@ -56,7 +56,7 @@ void calculerIndemnite_baremeCinqCv() {
 
 - La valeur attendue se **déduit de la règle métier, jamais de la sortie du code**. Écrire le calcul en commentaire quand il n'est pas immédiat : `// 5 CV x 100 km = 63,60 €`, `// 41,60 € HT, TVA 10 % = 45,76 € TTC`.
 - Les montants sont des `double` : toujours `assertEquals(attendu, obtenu, delta)` avec **`0.001`** pour un montant unitaire et **`0.01`** pour une somme de plusieurs montants arrondis.
-- Pour un agrégat sur les données du seed (rapports, export), recalculer l'attendu depuis la base avec `jdbc.queryForList(...)` et les services de calcul (`ServiceTva.calculerTtc`), plutôt que figer un total ; vérifier aussi que l'attendu n'est pas vide (`assertFalse(attendu.isEmpty())` / `assertTrue(attendu > 0.0)`).
+- Pour un agrégat sur les données du seed (rapports, export), recalculer l'attendu depuis la base avec `jdbc.queryForList(...)` et les services de calcul (`VatService.calculerTtc`), plutôt que figer un total ; vérifier aussi que l'attendu n'est pas vide (`assertFalse(attendu.isEmpty())` / `assertTrue(attendu > 0.0)`).
 - Un id ou un employé du seed utilisé en dur est expliqué en commentaire (`// La note 1 du seed est au statut VALIDEE.`). Modifier `scripts/seed.sql` impose de relancer et d'ajuster les tests qui s'appuient dessus.
 
 ## Tests HTTP (MockMvc)
@@ -69,8 +69,8 @@ void calculerIndemnite_baremeCinqCv() {
 
 ## Cas d'erreur
 
-- Côté service : `assertThrows(ExceptionMetierPrecise.class, () -> ...)` avec la sous-classe la plus précise de `ErreurMetier` (`BaremeInconnu`, `NoteIntrouvable`…).
-- Côté HTTP : vérifier le code attendu par `GestionnaireErreurs` (`NoteIntrouvable` → 404, `CategorieInvalide`/`PlafondDepasse`/`BaremeInconnu` → 422, autre `ErreurMetier` → 400) et la présence de `$.erreur`, avec `containsString(...)` sur un fragment stable du message si son contenu compte.
+- Côté service : `assertThrows(ExceptionMetierPrecise.class, () -> ...)` avec la sous-classe la plus précise de `BusinessException` (`UnknownMileageRateException`, `ExpenseNotFoundException`…).
+- Côté HTTP : vérifier le code attendu par `GlobalExceptionHandler` (`ExpenseNotFoundException` → 404, `InvalidCategoryException`/`MealCeilingExceededException`/`UnknownMileageRateException` → 422, autre `BusinessException` → 400) et la présence de `$.erreur`, avec `containsString(...)` sur un fragment stable du message si son contenu compte.
 - Tester au moins le cas nominal, les bornes (zéro, arrondi, limites d'intervalle) et chaque erreur métier que le code peut lever.
 
 ## Spécifications désactivées

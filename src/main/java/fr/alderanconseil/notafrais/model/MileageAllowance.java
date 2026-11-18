@@ -1,4 +1,4 @@
-package fr.alderanconseil.notafrais.modeles;
+package fr.alderanconseil.notafrais.model;
 
 /**
  * Résultat du calcul de l'indemnité kilométrique d'un déplacement.
@@ -10,6 +10,6 @@ package fr.alderanconseil.notafrais.modeles;
  * @param tauxKm           taux du barème en euros par km
  * @param indemnite        indemnité en euros, arrondie au centime
  */
-public record IndemniteKm(int puissanceFiscale, int puissanceRetenue, String ajustement,
+public record MileageAllowance(int puissanceFiscale, int puissanceRetenue, String ajustement,
                           double distanceKm, double tauxKm, double indemnite) {
 }
