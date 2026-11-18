@@ -131,7 +131,7 @@ class NotesIndemnitesKmTest extends BaseTest {
     void calculerIndemniteEmploye_sansPuissanceFiscale_SPONGE() throws Exception {
         // Action et vérification : l'employé 6 n'a pas de véhicule déclaré
         mvc.perform(get("/indemnites-km").param("employeId", "6").param("distanceKm", "100"))
-                .andExpect(status().isUnprocessableEntity())
+                .andExpect(status().isUnprocessableContent())
                 .andExpect(jsonPath("$.erreur").value(containsString("puissance fiscale")));
     }
 
@@ -150,7 +150,7 @@ class NotesIndemnitesKmTest extends BaseTest {
 
         // Action et vérification
         mvc.perform(post("/notes").contentType(MediaType.APPLICATION_JSON).content(creer(note)))
-                .andExpect(status().isUnprocessableEntity())
+                .andExpect(status().isUnprocessableContent())
                 .andExpect(jsonPath("$.erreur").value(containsString("puissance fiscale")));
     }
 
@@ -162,7 +162,7 @@ class NotesIndemnitesKmTest extends BaseTest {
 
         // Action et vérification
         mvc.perform(post("/notes").contentType(MediaType.APPLICATION_JSON).content(creer(note)))
-                .andExpect(status().isUnprocessableEntity())
+                .andExpect(status().isUnprocessableContent())
                 .andExpect(jsonPath("$.erreur").exists());
     }
 

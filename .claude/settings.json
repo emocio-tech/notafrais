@@ -12,7 +12,9 @@
         "hooks": [
           {
             "type": "command",
-            "command": "./mvnw test || exit 2"
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/tests-avant-commit.sh\"",
+            "timeout": 600,
+            "statusMessage": "Tests avant commit…"
           }
         ]
       }

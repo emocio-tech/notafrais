@@ -90,4 +90,4 @@ Une classe `@Disabled("Spécification à implémenter — retirer cette annotati
 ./mvnw test -Dtest=NotesTest#enregistrerNote_viaApi   # un test
 ```
 
-Un hook du projet (`.claude/settings.json`) relance toute la suite avant chaque commande Bash et la bloque si un test échoue : un test rouge empêche donc aussi les commandes suivantes, dont les commits. Corriger un test en échec en priorité.
+Un hook du projet (`.claude/settings.json`, script `.claude/hooks/tests-avant-commit.sh`) relance toute la suite avant chaque commande Bash contenant un `git commit` et bloque le commit si un test échoue (détail dans `target/hook-tests.log`). Corriger un test en échec en priorité.

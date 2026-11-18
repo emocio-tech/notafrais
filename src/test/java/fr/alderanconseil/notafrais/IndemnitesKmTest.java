@@ -149,7 +149,7 @@ class IndemnitesKmTest extends BaseTest {
     void calculerIndemnite_viaApiPuissanceNulle_RED_SAND() throws Exception {
         // Action et vérification
         mvc.perform(get("/indemnites-km").param("puissanceFiscale", "0").param("distanceKm", "100"))
-                .andExpect(status().isUnprocessableEntity())
+                .andExpect(status().isUnprocessableContent())
                 .andExpect(jsonPath("$.erreur").exists());
     }
 

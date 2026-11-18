@@ -25,17 +25,17 @@ public class GestionnaireErreurs {
 
     @ExceptionHandler(CategorieInvalide.class)
     public ResponseEntity<Map<String, Object>> categorieInvalide(CategorieInvalide erreur) {
-        return reponse(HttpStatus.UNPROCESSABLE_ENTITY, erreur);
+        return reponse(HttpStatus.UNPROCESSABLE_CONTENT, erreur);
     }
 
     @ExceptionHandler(PlafondDepasse.class)
     public ResponseEntity<Map<String, Object>> plafondDepasse(PlafondDepasse erreur) {
-        return reponse(HttpStatus.UNPROCESSABLE_ENTITY, erreur);
+        return reponse(HttpStatus.UNPROCESSABLE_CONTENT, erreur);
     }
 
     @ExceptionHandler(BaremeInconnu.class)
     public ResponseEntity<Map<String, Object>> baremeInconnu(BaremeInconnu erreur) {
-        return reponse(HttpStatus.UNPROCESSABLE_ENTITY, erreur);
+        return reponse(HttpStatus.UNPROCESSABLE_CONTENT, erreur);
     }
 
     @ExceptionHandler(ErreurMetier.class)

@@ -4,7 +4,7 @@ Application web interne de gestion des notes de frais d'Alderan Conseil.
 
 ## Prérequis
 
-- Java 8 ou supérieur
+- Java 17 ou supérieur (Spring Boot 4.1)
 - Git
 
 ## Installation
@@ -25,7 +25,6 @@ peuplé automatiquement au premier lancement à partir de `scripts/seed.sql`.
 
 L'application est disponible sur http://localhost:8080.
 
-> Ancienne commande (avant migration) : `mvn jetty:run`.
 
 ## Structure
 

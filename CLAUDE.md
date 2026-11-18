@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-NotaFrais : application web interne (Spring Boot 3.3, Java 17, Thymeleaf, SQLite via JdbcTemplate) de gestion des notes de frais d'Alderan Conseil. Code, commentaires, messages d'erreur, noms de tests et messages de commit sont **en français**.
+NotaFrais : application web interne (Spring Boot 4.1, Java 17, Thymeleaf, SQLite via JdbcTemplate) de gestion des notes de frais d'Alderan Conseil. Code, commentaires, messages d'erreur, noms de tests et messages de commit sont **en français**.
 
 ## Commandes
 
@@ -13,7 +13,9 @@ NotaFrais : application web interne (Spring Boot 3.3, Java 17, Thymeleaf, SQLite
 ./mvnw test -Dtest=NotesTest#enregistrerNote_viaApi      # un test
 ```
 
-- Java 17 requis (le README indique Java 8 : c'est obsolète, comme `mvn jetty:run`). Pas de linter configuré.
+- Java 17 requis (minimum de Spring Boot 4). Pas de linter configuré.
+- Spring Boot 4 : Jackson 3 (packages `tools.jackson.*`, `JsonMapper`), starters `spring-boot-starter-webmvc` / `spring-boot-starter-webmvc-test`, `HttpStatus.UNPROCESSABLE_CONTENT` (422).
+- Hook (`.claude/hooks/tests-avant-commit.sh`) : avant toute commande Bash contenant un `git commit`, toute la suite est lancée ; le commit est bloqué si un test échoue (détail dans `target/hook-tests.log`).
 - `spring.thymeleaf.cache=false` : les templates sont rechargés à chaud, **pas le code Java**. Après une modification Java, redémarrer l'application, sinon les templates à jour appellent l'ancien code.
 - `RetraitTest` est volontairement `@Disabled` : spécification exécutable d'une feature à implémenter (TP), à ne pas « corriger » en la supprimant.
 

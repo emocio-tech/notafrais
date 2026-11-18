@@ -1,6 +1,6 @@
 package fr.alderanconseil.notafrais;
 
-import com.fasterxml.jackson.core.type.TypeReference;
+import tools.jackson.core.type.TypeReference;
 import fr.alderanconseil.notafrais.bdd.BaseDonnees;
 import fr.alderanconseil.notafrais.erreurs.NoteIntrouvable;
 import fr.alderanconseil.notafrais.modeles.Note;

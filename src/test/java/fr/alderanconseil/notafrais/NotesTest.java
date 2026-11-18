@@ -1,6 +1,6 @@
 package fr.alderanconseil.notafrais;
 
-import com.fasterxml.jackson.core.type.TypeReference;
+import tools.jackson.core.type.TypeReference;
 import fr.alderanconseil.notafrais.modeles.Statut;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
