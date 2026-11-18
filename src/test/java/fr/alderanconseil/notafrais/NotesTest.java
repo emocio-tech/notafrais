@@ -2,6 +2,7 @@ package fr.alderanconseil.notafrais;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import fr.alderanconseil.notafrais.modeles.Statut;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 
@@ -10,13 +11,16 @@ import java.util.List;
 import java.util.Map;
 
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 class NotesTest extends BaseTest {
 
@@ -125,5 +129,41 @@ class NotesTest extends BaseTest {
         });
         assertEquals(attendues.intValue(), lignes.size());
         assertTrue(lignes.stream().allMatch(l -> Statut.REFUSEE.name().equals(l.get("statut"))));
+    }
+
+    @Test
+    @DisplayName("Le formulaire de création rappelle le plafond repas configuré (30 €), pas une valeur en dur")
+    void nouvelle_rappellePlafondConfigure() throws Exception {
+        // Action
+        var resultat = mvc.perform(get("/notes/nouvelle").accept(MediaType.TEXT_HTML));
+
+        // Vérification
+        resultat.andExpect(status().isOk())
+                .andExpect(view().name("nouvelle"))
+                .andExpect(model().attribute("plafondRepas", 30.0))
+                .andExpect(content().string(containsString("30,00")))
+                .andExpect(content().string(not(containsString("25 "))));
+    }
+
+    @Test
+    @DisplayName("Un repas au-delà du plafond saisi par formulaire réaffiche le formulaire avec l'erreur et le plafond")
+    void creerDepuisFormulaire_repasAuDelaDuPlafond() throws Exception {
+        // Préparation : 40 € HT de restaurant = 44 € TTC, au-delà des 30 € autorisés
+        String montantHt = "40.00";
+
+        // Action
+        var resultat = mvc.perform(post("/notes")
+                .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                .param("employeId", String.valueOf(employeType()))
+                .param("date", "2026-05-12")
+                .param("categorie", "Restaurant")
+                .param("libelle", "Dîner client")
+                .param("montantHt", montantHt));
+
+        // Vérification
+        resultat.andExpect(status().isOk())
+                .andExpect(view().name("nouvelle"))
+                .andExpect(model().attributeExists("erreur"))
+                .andExpect(model().attribute("plafondRepas", 30.0));
     }
 }

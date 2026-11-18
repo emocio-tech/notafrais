@@ -59,6 +59,7 @@ public class ControleurNotes {
     @GetMapping("/notes/nouvelle")
     public String nouvelle(Model model) {
         model.addAttribute("employes", serviceNotes.listerEmployes());
+        model.addAttribute("plafondRepas", serviceNotes.recupererPlafondRepas());
         return "nouvelle";
     }
 
@@ -91,6 +92,7 @@ public class ControleurNotes {
                             "Le montant dépasse le plafond repas (%.2f €).",
                             serviceNotes.recupererPlafondRepas()));
             model.addAttribute("employes", serviceNotes.listerEmployes());
+            model.addAttribute("plafondRepas", serviceNotes.recupererPlafondRepas());
             return "nouvelle";
         }
         long id = serviceNotes.enregistrerNote(employeId, date, categorie, libelle, montantHt);
