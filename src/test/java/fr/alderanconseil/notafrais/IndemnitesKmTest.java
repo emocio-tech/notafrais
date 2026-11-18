@@ -63,14 +63,14 @@ class IndemnitesKmTest extends BaseTest {
     @Test
     void calculerIndemnite_deuxCvAuTauxTroisCvEtMoins() {
         // Préparation
-        double distanceKm = 100;
+        double distanceKm = 101;
 
         // Action
         IndemniteKm resultat = service.calculerIndemnite(2, distanceKm);
 
         // Vérification
         assertEquals(2, resultat.puissanceRetenue());
-        assertEquals(52.90, resultat.indemnite(), 0.001);
+        assertEquals(53.43, resultat.indemnite(), 0.001);
         assertNull(resultat.ajustement());
     }
 
