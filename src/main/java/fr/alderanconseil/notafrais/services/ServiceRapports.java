@@ -34,7 +34,7 @@ public class ServiceRapports {
             if (!Statut.VALIDEE.name().equals(note.statut())) {
                 continue;
             }
-            double ttc = ServiceTva.calculerTtc(note.montantHt(), note.categorie());
+            double ttc = ServiceTva.calculerTtc(note);
             totaux.merge(note.employe(), ttc, Double::sum);
         }
         List<Map<String, Object>> lignes = new ArrayList<>();
@@ -60,7 +60,7 @@ public class ServiceRapports {
         double total = 0.0;
         for (Note note : bdd.listerNotesEmploye(employeId, annee, mois)) {
             if (Statut.VALIDEE.name().equals(note.statut())) {
-                total += ServiceTva.calculerTtc(note.montantHt(), note.categorie());
+                total += ServiceTva.calculerTtc(note);
             }
         }
         return Math.round(total * 100) / 100.0;

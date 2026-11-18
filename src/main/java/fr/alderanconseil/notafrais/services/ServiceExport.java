@@ -13,7 +13,8 @@ import java.util.Locale;
 @Service
 public class ServiceExport {
 
-    private static final String ENTETE = "id;date;employe;categorie;libelle;montant_ht;tva;ttc";
+    /** distance_km n'est renseignée que pour les indemnités kilométriques. */
+    private static final String ENTETE = "id;date;employe;categorie;libelle;montant_ht;tva;ttc;distance_km";
 
     private final BaseDonnees bdd;
 
@@ -30,7 +31,7 @@ public class ServiceExport {
             if (!Statut.VALIDEE.name().equals(note.statut())) {
                 continue;
             }
-            double ttc = ServiceTva.calculerTtc(note.montantHt(), note.categorie());
+            double ttc = ServiceTva.calculerTtc(note);
             double tva = Math.round((ttc - note.montantHt()) * 100) / 100.0;
             csv.append(note.id()).append(';')
                     .append(note.date()).append(';')
@@ -39,7 +40,9 @@ public class ServiceExport {
                     .append(note.libelle()).append(';')
                     .append(String.format(Locale.ROOT, "%.2f", note.montantHt())).append(';')
                     .append(String.format(Locale.ROOT, "%.2f", tva)).append(';')
-                    .append(String.format(Locale.ROOT, "%.2f", ttc)).append('\n');
+                    .append(String.format(Locale.ROOT, "%.2f", ttc)).append(';')
+                    .append(note.estIndemniteKm() ? String.format(Locale.ROOT, "%.1f", note.distanceKm()) : "")
+                    .append('\n');
         }
         return csv.toString();
     }

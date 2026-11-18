@@ -15,13 +15,13 @@ import java.time.Duration;
 /**
  * Calcul de distance domicile-client pour les frais kilométriques,
  * via les API de géocodage et d'itinéraire OpenRouteService.
+ * L'indemnité elle-même est calculée par {@link ServiceIndemnitesKm}.
  */
 @Service
 public class ServiceGeo {
 
     private static final String GEOCODE_URL = "https://api.openrouteservice.org/geocode/search";
     private static final String DIRECTIONS_URL = "https://api.openrouteservice.org/v2/directions/driving-car";
-    private static final double INDEMNITE_PAR_KM = 0.529;
 
     @Value("${GEO_API_KEY:}")
     private String cleApi;
@@ -70,13 +70,6 @@ public class ServiceGeo {
                 + "&start=" + URLEncoder.encode(depart, StandardCharsets.UTF_8)
                 + "&end=" + URLEncoder.encode(arrivee, StandardCharsets.UTF_8);
         return extraireDistance(appeler(DIRECTIONS_URL + "?" + params));
-    }
-
-    /**
-     * Calcule l'indemnité kilométrique correspondant à une distance donnée.
-     */
-    public double calculerIndemniteKm(double distanceKm) {
-        return Math.round(distanceKm * INDEMNITE_PAR_KM * 100) / 100.0;
     }
 
     private double extraireDistance(String reponse) {

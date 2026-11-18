@@ -1,10 +1,14 @@
 package fr.alderanconseil.notafrais.services;
 
 import fr.alderanconseil.notafrais.bdd.BaseDonnees;
+import fr.alderanconseil.notafrais.erreurs.BaremeInconnu;
 import fr.alderanconseil.notafrais.erreurs.CategorieInvalide;
+import fr.alderanconseil.notafrais.erreurs.ErreurMetier;
 import fr.alderanconseil.notafrais.erreurs.NoteIntrouvable;
 import fr.alderanconseil.notafrais.erreurs.PlafondDepasse;
+import fr.alderanconseil.notafrais.modeles.IndemniteKm;
 import fr.alderanconseil.notafrais.modeles.Note;
+import fr.alderanconseil.notafrais.modeles.NoteEnregistree;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -17,13 +21,17 @@ import java.util.Map;
 @Service
 public class ServiceNotes {
 
+    private static final String CATEGORIE_TRANSPORT = "Transport";
+
     private final BaseDonnees bdd;
+    private final ServiceIndemnitesKm serviceIndemnitesKm;
 
     @Value("${notafrais.plafond-repas-eur}")
     private double plafondRepas;
 
-    public ServiceNotes(BaseDonnees bdd) {
+    public ServiceNotes(BaseDonnees bdd, ServiceIndemnitesKm serviceIndemnitesKm) {
         this.bdd = bdd;
+        this.serviceIndemnitesKm = serviceIndemnitesKm;
     }
 
     /**
@@ -44,21 +52,67 @@ public class ServiceNotes {
     }
 
     /**
-     * Enregistre une nouvelle note au statut SOUMISE et renvoie son identifiant.
+     * Enregistre une nouvelle note au statut SOUMISE.
      *
-     * @throws CategorieInvalide si la catégorie n'est pas reconnue
-     * @throws PlafondDepasse si une note de repas dépasse le plafond autorisé
+     * <p>Avec une distance, la note est un déplacement en voiture personnelle : elle doit
+     * être de catégorie Transport, son montant HT est l'indemnité kilométrique calculée
+     * selon la puissance fiscale du véhicule de l'employé (le montant saisi est ignoré).
+     * Sans distance, le montant HT est obligatoire.
+     *
+     * @param montantHt  montant HT saisi, ignoré si une distance est fournie
+     * @param distanceKm distance du déplacement en voiture personnelle, ou {@code null}
+     * @throws CategorieInvalide si la catégorie n'est pas reconnue, ou si une distance
+     *                           accompagne une note qui n'est pas de transport
+     * @throws NoteIntrouvable   si une distance est fournie pour un employé inconnu
+     * @throws BaremeInconnu     si l'employé n'a pas de puissance fiscale renseignée
+     * @throws ErreurMetier      si le montant HT manque sur une note sans distance
+     * @throws PlafondDepasse    si une note de repas dépasse le plafond autorisé
      */
-    public long enregistrerNote(long employeId, String date, String categorie,
-                                String libelle, double montantHt) {
+    public NoteEnregistree enregistrerNote(long employeId, String date, String categorie,
+                                           String libelle, Double montantHt, Double distanceKm) {
         if (!ServiceTva.estCategorieConnue(categorie)) {
             throw new CategorieInvalide("Catégorie inconnue : " + categorie + ".");
+        }
+        if (distanceKm != null) {
+            IndemniteKm indemnite = calculerIndemniteDeplacement(employeId, categorie, distanceKm);
+            long id = bdd.enregistrerNote(employeId, date, categorie, libelle, indemnite.indemnite(), distanceKm);
+            return new NoteEnregistree(id, indemnite);
+        }
+        if (montantHt == null) {
+            throw new ErreurMetier("Le montant HT est obligatoire, sauf pour un déplacement en voiture "
+                    + "personnelle (renseigner alors la distance).");
         }
         if (depassePlafondRepas(categorie, montantHt)) {
             throw new PlafondDepasse(String.format(java.util.Locale.FRENCH,
                     "Le montant dépasse le plafond repas (%.2f €).", plafondRepas));
         }
-        return bdd.enregistrerNote(employeId, date, categorie, libelle, montantHt);
+        return new NoteEnregistree(bdd.enregistrerNote(employeId, date, categorie, libelle, montantHt, null), null);
+    }
+
+    private IndemniteKm calculerIndemniteDeplacement(long employeId, String categorie, double distanceKm) {
+        if (!CATEGORIE_TRANSPORT.equalsIgnoreCase(categorie)) {
+            throw new CategorieInvalide("Une distance ne peut être saisie que sur une note de catégorie "
+                    + CATEGORIE_TRANSPORT + ".");
+        }
+        return calculerIndemniteEmploye(employeId, distanceKm);
+    }
+
+    /**
+     * Calcule l'indemnité kilométrique d'un déplacement d'un employé, selon la puissance
+     * fiscale de son véhicule.
+     *
+     * @throws NoteIntrouvable si aucun employé ne porte cet identifiant
+     * @throws BaremeInconnu   si l'employé n'a pas de puissance fiscale renseignée
+     * @throws ErreurMetier    si la distance est négative
+     */
+    public IndemniteKm calculerIndemniteEmploye(long employeId, double distanceKm) {
+        if (!bdd.employeExiste(employeId)) {
+            throw new NoteIntrouvable("Employé " + employeId + " introuvable.");
+        }
+        int puissanceFiscale = bdd.recupererPuissanceFiscale(employeId)
+                .orElseThrow(() -> new BaremeInconnu("Aucune puissance fiscale renseignée pour l'employé "
+                        + employeId + " : impossible de calculer l'indemnité kilométrique."));
+        return serviceIndemnitesKm.calculerIndemnite(puissanceFiscale, distanceKm);
     }
 
     /**
@@ -73,6 +127,24 @@ public class ServiceNotes {
      */
     public List<Map<String, Object>> listerEmployes() {
         return bdd.listerEmployes();
+    }
+
+    /**
+     * Liste les employés pour le formulaire de saisie, avec pour ceux qui ont une
+     * puissance fiscale renseignée le barème kilométrique applicable : puissance
+     * retenue, taux au km et éventuel ajustement de puissance.
+     */
+    public List<Map<String, Object>> listerEmployesPourSaisie() {
+        List<Map<String, Object>> employes = bdd.listerEmployes();
+        for (Map<String, Object> employe : employes) {
+            if (employe.get("puissance_fiscale") instanceof Number puissance) {
+                IndemniteKm bareme = serviceIndemnitesKm.calculerIndemnite(puissance.intValue(), 0);
+                employe.put("puissanceFiscale", bareme.puissanceFiscale());
+                employe.put("puissanceRetenue", bareme.puissanceRetenue());
+                employe.put("tauxKm", bareme.tauxKm());
+            }
+        }
+        return employes;
     }
 
     /**

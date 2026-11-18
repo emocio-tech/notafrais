@@ -14,7 +14,8 @@ import java.util.Arrays;
 import java.util.stream.Collectors;
 
 /**
- * Crée et peuple la base SQLite au premier lancement, à partir de scripts/seed.sql.
+ * Crée et peuple la base SQLite au premier lancement, à partir de scripts/seed.sql,
+ * ou met à niveau le schéma d'une base existante.
  */
 @Component
 public class InitialisationBase implements ApplicationRunner {
@@ -30,6 +31,7 @@ public class InitialisationBase implements ApplicationRunner {
     @Override
     public void run(ApplicationArguments args) throws Exception {
         if (bdd.baseInitialisee()) {
+            bdd.migrerSchema();
             return;
         }
         LOG.info("Base vide, initialisation depuis scripts/seed.sql");

@@ -1,5 +1,7 @@
 package fr.alderanconseil.notafrais.services;
 
+import fr.alderanconseil.notafrais.modeles.Note;
+
 import java.text.Normalizer;
 import java.util.Locale;
 import java.util.Map;
@@ -43,5 +45,16 @@ public class ServiceTva {
     public static double calculerTtc(double montantHt, String categorie) {
         double ttc = montantHt * (1 + recupererTauxTva(categorie));
         return Math.round(ttc * 100) / 100.0;
+    }
+
+    /**
+     * Calcule le montant TTC d'une note. Une indemnité kilométrique n'est pas soumise
+     * à la TVA : son montant TTC est égal à son montant HT.
+     */
+    public static double calculerTtc(Note note) {
+        if (note.estIndemniteKm()) {
+            return note.montantHt();
+        }
+        return calculerTtc(note.montantHt(), note.categorie());
     }
 }

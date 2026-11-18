@@ -5,11 +5,17 @@
 <nav th:replace="~{base :: menu}"></nav>
 <h1 th:text="'Note de frais n°' + ${note.id}">Note de frais</h1>
 
+<p th:if="${information}" th:text="${information}" style="color:#8a5a00"></p>
+
 <dl>
     <dt>Employé</dt><dd th:text="${note.employe}"></dd>
     <dt>Date</dt><dd th:text="${note.date}"></dd>
     <dt>Catégorie</dt><dd th:text="${note.categorie}"></dd>
     <dt>Libellé</dt><dd th:text="${note.libelle}"></dd>
+    <th:block th:if="${note.distanceKm != null}">
+        <dt>Distance</dt>
+        <dd th:text="${#numbers.formatDecimal(note.distanceKm, 1, 'NONE', 1, 'COMMA')} + ' km (indemnité kilométrique, sans TVA)'"></dd>
+    </th:block>
     <dt>Montant HT</dt><dd th:text="${#numbers.formatDecimal(note.montantHt, 1, 'NONE', 2, 'COMMA')} + ' €'"></dd>
     <dt>TVA</dt><dd th:text="${#numbers.formatDecimal(note.tva, 1, 'NONE', 2, 'COMMA')} + ' €'"></dd>
     <dt>Montant TTC</dt><dd th:text="${#numbers.formatDecimal(note.montantTtc, 1, 'NONE', 2, 'COMMA')} + ' €'"></dd>

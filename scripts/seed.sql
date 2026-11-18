@@ -6,7 +6,8 @@ CREATE TABLE employes (
     prenom TEXT NOT NULL,
     email TEXT NOT NULL,
     telephone TEXT NOT NULL,
-    iban TEXT NOT NULL
+    iban TEXT NOT NULL,
+    puissance_fiscale INTEGER
 );
 
 CREATE TABLE notes (
@@ -16,7 +17,8 @@ CREATE TABLE notes (
     categorie TEXT NOT NULL,
     libelle TEXT NOT NULL,
     montant_ht REAL NOT NULL,
-    statut TEXT NOT NULL
+    statut TEXT NOT NULL,
+    distance_km REAL
 );
 
 INSERT INTO employes (id, nom, prenom, email, telephone, iban) VALUES
@@ -75,3 +77,18 @@ INSERT INTO notes (id, employe_id, date_note, categorie, libelle, montant_ht, st
 (43, 4, '2026-05-26', 'Hébergement', 'Hôtel Lille 1 nuit salon Big Data', 115.00, 'SOUMISE'),
 (44, 5, '2026-05-27', 'Restaurant', 'Déjeuner salon Big Data Lille', 36.40, 'REFUSEE'),
 (45, 6, '2026-05-28', 'Divers', 'Goodies stand salon', 64.00, 'SOUMISE');
+
+-- Puissance fiscale (CV) du véhicule personnel de chaque employé, pour le barème
+-- kilométrique. NULL : aucun véhicule déclaré (Manon Roy).
+UPDATE employes SET puissance_fiscale = 5 WHERE id = 1;
+UPDATE employes SET puissance_fiscale = 4 WHERE id = 2;
+UPDATE employes SET puissance_fiscale = 9 WHERE id = 3;
+UPDATE employes SET puissance_fiscale = 3 WHERE id = 4;
+UPDATE employes SET puissance_fiscale = 6 WHERE id = 5;
+UPDATE employes SET puissance_fiscale = 6 WHERE id = 7;
+UPDATE employes SET puissance_fiscale = 3 WHERE id = 8;
+
+-- Déplacements en voiture personnelle : distance parcourue ; le montant HT est
+-- l'indemnité au barème (6 CV x 78,8 km = 52,40 € ; 3 CV x 82,6 km = 43,70 €).
+UPDATE notes SET distance_km = 78.8 WHERE id = 15;
+UPDATE notes SET distance_km = 82.6 WHERE id = 39;

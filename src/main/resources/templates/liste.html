@@ -32,7 +32,11 @@
         <td th:text="${n.date}"></td>
         <td th:text="${n.employe}"></td>
         <td th:text="${n.categorie}"></td>
-        <td th:text="${n.libelle}"></td>
+        <td>
+            <span th:text="${n.libelle}"></span>
+            <small th:if="${n.distanceKm != null}"
+                   th:text="'(' + ${#numbers.formatDecimal(n.distanceKm, 1, 'NONE', 1, 'COMMA')} + ' km)'"></small>
+        </td>
         <td th:text="${#numbers.formatDecimal(n.montantHt, 1, 'NONE', 2, 'COMMA')} + ' €'"></td>
         <td th:text="${#numbers.formatDecimal(n.montantTtc, 1, 'NONE', 2, 'COMMA')} + ' €'"></td>
         <td th:text="${n.statut}"></td>

@@ -10,15 +10,16 @@
 <form method="post" action="/notes">
     <p>
         <label>Employé
-            <select name="employeId">
-                <option th:each="e : ${employes}" th:value="${e.id}" th:text="${e.libelle}"></option>
+            <select name="employeId" id="employe">
+                <option th:each="e : ${employes}" th:value="${e.id}" th:text="${e.libelle}"
+                        th:attr="data-puissance=${e['puissanceFiscale']},data-puissance-retenue=${e['puissanceRetenue']},data-taux=${e['tauxKm']}"></option>
             </select>
         </label>
     </p>
     <p><label>Date <input type="date" name="date" required></label></p>
     <p>
         <label>Catégorie
-            <select name="categorie">
+            <select name="categorie" id="categorie">
                 <option>Restaurant</option>
                 <option>Transport</option>
                 <option>Hébergement</option>
@@ -27,9 +28,112 @@
         </label>
     </p>
     <p><label>Libellé <input type="text" name="libelle" size="50" required></label></p>
-    <p><label>Montant HT <input type="number" name="montantHt" step="0.01" min="0" required> €</label></p>
+    <p>
+        <label>Montant HT <input type="number" name="montantHt" id="montantHt" step="0.01" min="0" required> €</label>
+        <span id="calcul" style="margin-left:1em"></span>
+    </p>
+    <p>
+        <label>Distance <input type="number" name="distanceKm" id="distanceKm" step="0.1" min="0" disabled> km</label>
+        <span id="bareme" style="margin-left:1em"></span><br>
+        <small>Transport : déplacement en voiture personnelle, le montant est l'indemnité kilométrique
+            calculée au barème selon la puissance fiscale du véhicule de l'employé, sans TVA.</small>
+    </p>
     <p><small>Rappel : les frais de repas sont plafonnés à 25 € (note interne 2023).</small></p>
     <p><button type="submit">Soumettre</button></p>
 </form>
+
+<script>
+    (function () {
+        const employe = document.getElementById('employe');
+        const categorie = document.getElementById('categorie');
+        const montant = document.getElementById('montantHt');
+        const distance = document.getElementById('distanceKm');
+        const bareme = document.getElementById('bareme');
+
+        function decrireBareme() {
+            const option = employe.selectedOptions[0];
+            if (!option || !option.dataset.taux) {
+                bareme.style.color = '#b00020';
+                return 'Aucune puissance fiscale renseignée pour cet employé : indemnité impossible.';
+            }
+            bareme.style.color = '';
+            const puissance = option.dataset.puissance;
+            const retenue = option.dataset.puissanceRetenue;
+            const taux = Number(option.dataset.taux)
+                .toLocaleString('fr-FR', {minimumFractionDigits: 3});
+            const vehicule = puissance === retenue
+                ? puissance + ' CV'
+                : puissance + ' CV (barème ' + retenue + ' CV)';
+            return 'Véhicule : ' + vehicule + ' — indemnité : ' + taux + ' €/km';
+        }
+
+        const calcul = document.getElementById('calcul');
+        let derniereDemande = 0;
+        let delai;
+
+        function afficherCalcul(texte, enErreur) {
+            calcul.textContent = texte;
+            calcul.style.color = enErreur ? '#b00020' : '';
+        }
+
+        // Le montant HT est calculé par le serveur (GET /indemnites-km), jamais ici.
+        async function calculerMontant() {
+            const numero = ++derniereDemande;
+            if (categorie.value !== 'Transport') {
+                afficherCalcul('', false);
+                return;
+            }
+            montant.value = '';
+            if (distance.value === '') {
+                afficherCalcul('', false);
+                return;
+            }
+            afficherCalcul('Calcul en cours…', false);
+            const parametres = new URLSearchParams({employeId: employe.value, distanceKm: distance.value});
+            try {
+                const reponse = await fetch('/indemnites-km?' + parametres, {headers: {Accept: 'application/json'}});
+                const corps = await reponse.json();
+                if (numero !== derniereDemande) {
+                    return; // une saisie plus récente a déjà relancé le calcul
+                }
+                if (!reponse.ok) {
+                    afficherCalcul(corps.erreur || 'Calcul impossible.', true);
+                    return;
+                }
+                montant.value = corps.indemnite.toFixed(2);
+                afficherCalcul('Indemnité kilométrique calculée au barème, sans TVA.', false);
+            } catch (e) {
+                if (numero === derniereDemande) {
+                    afficherCalcul('Calcul impossible : serveur injoignable.', true);
+                }
+            }
+        }
+
+        function calculerMontantApresSaisie() {
+            clearTimeout(delai);
+            delai = setTimeout(calculerMontant, 250);
+        }
+
+        function mettreAJour() {
+            const transport = categorie.value === 'Transport';
+            if (!transport && montant.disabled) {
+                montant.value = ''; // on quitte Transport : le montant affiché était calculé
+            }
+            // Un champ désactivé n'est pas envoyé : seul le champ actif part au serveur,
+            // qui recalcule lui-même l'indemnité à l'enregistrement.
+            montant.disabled = transport;
+            montant.required = !transport;
+            distance.disabled = !transport;
+            distance.required = transport;
+            bareme.textContent = transport ? decrireBareme() : '';
+            calculerMontant();
+        }
+
+        employe.addEventListener('change', mettreAJour);
+        categorie.addEventListener('change', mettreAJour);
+        distance.addEventListener('input', calculerMontantApresSaisie);
+        mettreAJour();
+    })();
+</script>
 </body>
 </html>

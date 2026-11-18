@@ -1,6 +1,8 @@
 package fr.alderanconseil.notafrais.controleurs;
 
+import fr.alderanconseil.notafrais.erreurs.ErreurMetier;
 import fr.alderanconseil.notafrais.modeles.Note;
+import fr.alderanconseil.notafrais.modeles.NoteEnregistree;
 import fr.alderanconseil.notafrais.modeles.Statut;
 import fr.alderanconseil.notafrais.services.ServiceNotes;
 import fr.alderanconseil.notafrais.services.ServiceTva;
@@ -16,6 +18,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.Arrays;
 import java.util.LinkedHashMap;
@@ -58,7 +61,7 @@ public class ControleurNotes {
 
     @GetMapping("/notes/nouvelle")
     public String nouvelle(Model model) {
-        model.addAttribute("employes", serviceNotes.listerEmployes());
+        model.addAttribute("employes", serviceNotes.listerEmployesPourSaisie());
         return "nouvelle";
     }
 
@@ -84,32 +87,48 @@ public class ControleurNotes {
     @PostMapping(value = "/notes", consumes = MediaType.APPLICATION_FORM_URLENCODED_VALUE)
     public String creerDepuisFormulaire(@RequestParam long employeId, @RequestParam String date,
                                         @RequestParam String categorie, @RequestParam String libelle,
-                                        @RequestParam double montantHt, Model model) {
-        if (serviceNotes.depassePlafondRepas(categorie, montantHt)) {
-            model.addAttribute("erreur",
-                    String.format(java.util.Locale.FRENCH,
-                            "Le montant dépasse le plafond repas (%.2f €).",
-                            serviceNotes.recupererPlafondRepas()));
-            model.addAttribute("employes", serviceNotes.listerEmployes());
+                                        @RequestParam(required = false) Double montantHt,
+                                        @RequestParam(required = false) Double distanceKm,
+                                        Model model, RedirectAttributes redirection) {
+        NoteEnregistree note;
+        try {
+            note = serviceNotes.enregistrerNote(employeId, date, categorie, libelle, montantHt, distanceKm);
+        } catch (ErreurMetier erreur) {
+            model.addAttribute("erreur", erreur.getMessage());
+            model.addAttribute("employes", serviceNotes.listerEmployesPourSaisie());
             return "nouvelle";
         }
-        long id = serviceNotes.enregistrerNote(employeId, date, categorie, libelle, montantHt);
-        return "redirect:/notes/" + id;
+        if (note.indemniteKm() != null && note.indemniteKm().ajustement() != null) {
+            redirection.addFlashAttribute("information", note.indemniteKm().ajustement());
+        }
+        return "redirect:/notes/" + note.id();
     }
 
     /**
-     * Création depuis l'API JSON.
+     * Création depuis l'API JSON. Pour un déplacement en voiture personnelle (champ
+     * {@code distanceKm}), la réponse détaille le calcul de l'indemnité kilométrique.
      */
     @PostMapping(value = "/notes", consumes = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public ResponseEntity<Map<String, Object>> creerDepuisApi(@RequestBody Map<String, Object> corps) {
-        long id = serviceNotes.enregistrerNote(
+        NoteEnregistree note = serviceNotes.enregistrerNote(
                 Long.parseLong(corps.get("employeId").toString()),
                 corps.get("date").toString(),
                 corps.get("categorie").toString(),
                 corps.get("libelle").toString(),
-                Double.parseDouble(corps.get("montantHt").toString()));
-        return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("id", id));
+                nombreOptionnel(corps, "montantHt"),
+                nombreOptionnel(corps, "distanceKm"));
+        Map<String, Object> reponse = new LinkedHashMap<>();
+        reponse.put("id", note.id());
+        if (note.indemniteKm() != null) {
+            reponse.put("indemniteKm", note.indemniteKm());
+        }
+        return ResponseEntity.status(HttpStatus.CREATED).body(reponse);
+    }
+
+    private static Double nombreOptionnel(Map<String, Object> corps, String champ) {
+        Object valeur = corps.get(champ);
+        return valeur == null ? null : Double.parseDouble(valeur.toString());
     }
 
     @PostMapping("/notes/{id}/statut")
@@ -119,7 +138,7 @@ public class ControleurNotes {
     }
 
     private Map<String, Object> enJson(Note n) {
-        double ttc = ServiceTva.calculerTtc(n.montantHt(), n.categorie());
+        double ttc = ServiceTva.calculerTtc(n);
         double tva = Math.round((ttc - n.montantHt()) * 100) / 100.0;
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("id", n.id());
@@ -131,6 +150,7 @@ public class ControleurNotes {
         m.put("montantHt", n.montantHt());
         m.put("tva", tva);
         m.put("montantTtc", ttc);
+        m.put("distanceKm", n.distanceKm());
         m.put("statut", n.statut());
         return m;
     }

@@ -74,4 +74,18 @@ public abstract class BaseTest {
         note.put("montantHt", 42.00);
         return note;
     }
+
+    /**
+     * Charge utile d'un déplacement en voiture personnelle (indemnité kilométrique) :
+     * pas de montant, une distance. L'employé type a un véhicule de 5 CV.
+     */
+    protected Map<String, Object> noteDeplacementVoiture(double distanceKm) {
+        Map<String, Object> note = new LinkedHashMap<>();
+        note.put("employeId", employeType());
+        note.put("date", "2026-05-15");
+        note.put("categorie", "Transport");
+        note.put("libelle", "Visite client Massy en voiture");
+        note.put("distanceKm", distanceKm);
+        return note;
+    }
 }

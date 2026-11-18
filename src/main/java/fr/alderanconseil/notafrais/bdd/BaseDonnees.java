@@ -14,6 +14,7 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 
 /**
@@ -24,14 +25,18 @@ public class BaseDonnees {
 
     private static final String SELECT = """
             SELECT n.id, n.employe_id, e.prenom || ' ' || e.nom AS employe,
-                   n.date_note, n.categorie, n.libelle, n.montant_ht, n.statut
+                   n.date_note, n.categorie, n.libelle, n.montant_ht, n.statut, n.distance_km
             FROM notes n JOIN employes e ON e.id = n.employe_id
             """;
 
-    private static final RowMapper<Note> LIGNE = (rs, i) -> new Note(
-            rs.getLong("id"), rs.getLong("employe_id"), rs.getString("employe"),
-            rs.getString("date_note"), rs.getString("categorie"), rs.getString("libelle"),
-            rs.getDouble("montant_ht"), rs.getString("statut"));
+    private static final RowMapper<Note> LIGNE = (rs, i) -> {
+        double distance = rs.getDouble("distance_km");
+        Double distanceKm = rs.wasNull() ? null : distance;
+        return new Note(
+                rs.getLong("id"), rs.getLong("employe_id"), rs.getString("employe"),
+                rs.getString("date_note"), rs.getString("categorie"), rs.getString("libelle"),
+                rs.getDouble("montant_ht"), rs.getString("statut"), distanceKm);
+    };
 
     private final JdbcTemplate jdbc;
 
@@ -47,6 +52,25 @@ public class BaseDonnees {
                 "SELECT count(*) FROM sqlite_master WHERE type = 'table' AND name = 'employes'",
                 Integer.class);
         return tables != null && tables > 0;
+    }
+
+    /**
+     * Ajoute à une base existante les colonnes apparues après sa création :
+     * puissance fiscale des employés et distance des notes (indemnités kilométriques).
+     */
+    public void migrerSchema() {
+        if (!colonneExiste("employes", "puissance_fiscale")) {
+            jdbc.execute("ALTER TABLE employes ADD COLUMN puissance_fiscale INTEGER");
+        }
+        if (!colonneExiste("notes", "distance_km")) {
+            jdbc.execute("ALTER TABLE notes ADD COLUMN distance_km REAL");
+        }
+    }
+
+    private boolean colonneExiste(String table, String colonne) {
+        Integer nombre = jdbc.queryForObject(
+                "SELECT count(*) FROM pragma_table_info(?) WHERE name = ?", Integer.class, table, colonne);
+        return nombre != null && nombre > 0;
     }
 
     /**
@@ -113,15 +137,29 @@ public class BaseDonnees {
     }
 
     /**
+     * Récupère la puissance fiscale (CV) du véhicule d'un employé, si elle est renseignée.
+     */
+    public Optional<Integer> recupererPuissanceFiscale(long employeId) {
+        return jdbc.query("SELECT puissance_fiscale FROM employes WHERE id = ?",
+                        (rs, i) -> {
+                            int puissance = rs.getInt("puissance_fiscale");
+                            return rs.wasNull() ? null : puissance;
+                        }, employeId)
+                .stream().filter(Objects::nonNull).findFirst();
+    }
+
+    /**
      * Enregistre une nouvelle note au statut SOUMISE et renvoie son identifiant.
+     *
+     * @param distanceKm distance d'un déplacement en voiture personnelle, ou {@code null}
      */
     public long enregistrerNote(long employeId, String date, String categorie,
-                                String libelle, double montantHt) {
+                                String libelle, double montantHt, Double distanceKm) {
         KeyHolder cles = new GeneratedKeyHolder();
         jdbc.update(con -> {
             PreparedStatement ps = con.prepareStatement(
-                    "INSERT INTO notes (employe_id, date_note, categorie, libelle, montant_ht, statut) "
-                            + "VALUES (?, ?, ?, ?, ?, ?)",
+                    "INSERT INTO notes (employe_id, date_note, categorie, libelle, montant_ht, statut, distance_km) "
+                            + "VALUES (?, ?, ?, ?, ?, ?, ?)",
                     Statement.RETURN_GENERATED_KEYS);
             ps.setLong(1, employeId);
             ps.setString(2, date);
@@ -129,6 +167,7 @@ public class BaseDonnees {
             ps.setString(4, libelle);
             ps.setDouble(5, montantHt);
             ps.setString(6, Statut.SOUMISE.name());
+            ps.setObject(7, distanceKm);
             return ps;
         }, cles);
         return cles.getKey().longValue();
@@ -142,9 +181,11 @@ public class BaseDonnees {
     }
 
     /**
-     * Liste l'identifiant et le nom complet des employés, pour les formulaires.
+     * Liste l'identifiant, le nom complet et la puissance fiscale (CV, éventuellement
+     * nulle) des employés, pour les formulaires.
      */
     public List<Map<String, Object>> listerEmployes() {
-        return jdbc.queryForList("SELECT id, prenom || ' ' || nom AS libelle FROM employes ORDER BY libelle");
+        return jdbc.queryForList(
+                "SELECT id, prenom || ' ' || nom AS libelle, puissance_fiscale FROM employes ORDER BY libelle");
     }
 }
