@@ -100,3 +100,14 @@ def test_changer_statut_note_validation(client, base_test):
     with base_test.app_context():
         note = db.recuperer_note(6)
     assert note["statut"] == Statut.VALIDEE
+
+
+def test_lister_notes_api_filtre_statut(client):
+    # Préparation : le jeu de test contient des notes de plusieurs statuts.
+    # Action
+    reponse = client.get("/notes", query_string={"statut": Statut.SOUMISE.value})
+    # Vérification
+    assert reponse.status_code == 200
+    notes = reponse.get_json()
+    assert 0 < len(notes) < 8
+    assert all(note["statut"] == Statut.SOUMISE for note in notes)
