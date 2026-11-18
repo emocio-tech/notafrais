@@ -28,7 +28,7 @@ Tout test du projet suit les règles ci-dessous. En cas de doute, imiter `TvaTes
 
 - la partie gauche est la méthode métier exercée (`calculerTtc`, `enregistrerNote`, `calculerRapportMensuel`), ou pour une page / un endpoint sans méthode métier évidente, son nom (`liste_pageHtml`, `formulaireNouvelle_baremeParEmploye`) ;
 - la partie droite décrit le cas : `_categorieRestaurant`, `_noteInconnue`, `_arrondiAuCentime`, `_viaApi`, `_sansPuissanceFiscale`.
-- A la fin de chaque nom de méthode de test, un numéro de série de 14 caractères numérique qui commencent obligatoirement par '0000' et terminent par 'T' (exemple : `_0000123456789T`) est ajouté pour garantir l'unicité des noms de méthodes de test. Ce numéro est un identifiant unique dans la suite de tests et doit suivre l'odre dans lequel les tests sont exécutés. Il faut remettre à jour les anciens numéros de tests si de nouveaux tests sont ajoutés pour maintenir l'ordre et l'unicité.
+- A la fin de chaque nom de méthode de test, id de bloc Minecraft (voir enum Material) doit être présent. Par exemple `test_DIRT`
 
 ## Corps du test : Préparation / Action / Vérification
 
