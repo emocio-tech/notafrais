@@ -20,8 +20,6 @@ Application interne de gestion des notes de frais d'Alderan Conseil.
 L'application répond sur http://127.0.0.1:5000/ — la base SQLite est créée et
 peuplée automatiquement au premier lancement.
 
-Ancienne commande (historique) : `python manage.py runserver`
-
 ## API
 
 - `GET /notes` — liste des notes (filtres : `employe`, `mois`, `statut`)
