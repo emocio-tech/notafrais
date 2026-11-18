@@ -1,36 +1,76 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{base :: entete('Note ' + ${note.id})}"></head>
 <body>
-<nav th:replace="~{base :: menu}"></nav>
-<h1 th:text="'Note de frais n°' + ${note.id}">Note de frais</h1>
+<header th:replace="~{base :: menu('notes')}"></header>
 
-<p th:if="${information}" th:text="${information}" style="color:#8a5a00"></p>
+<main class="page">
+    <p class="message message-info" th:if="${information}" th:text="${information}" role="status"></p>
 
-<dl>
-    <dt>Employé</dt><dd th:text="${note.employe}"></dd>
-    <dt>Date</dt><dd th:text="${note.date}"></dd>
-    <dt>Catégorie</dt><dd th:text="${note.categorie}"></dd>
-    <dt>Libellé</dt><dd th:text="${note.libelle}"></dd>
-    <th:block th:if="${note.distanceKm != null}">
-        <dt>Distance</dt>
-        <dd th:text="${#numbers.formatDecimal(note.distanceKm, 1, 'NONE', 1, 'COMMA')} + ' km (indemnité kilométrique, sans TVA)'"></dd>
-    </th:block>
-    <dt>Montant HT</dt><dd th:text="${#numbers.formatDecimal(note.montantHt, 1, 'NONE', 2, 'COMMA')} + ' €'"></dd>
-    <dt>TVA</dt><dd th:text="${#numbers.formatDecimal(note.tva, 1, 'NONE', 2, 'COMMA')} + ' €'"></dd>
-    <dt>Montant TTC</dt><dd th:text="${#numbers.formatDecimal(note.montantTtc, 1, 'NONE', 2, 'COMMA')} + ' €'"></dd>
-    <dt>Statut</dt><dd th:text="${note.statut}"></dd>
-</dl>
+    <div class="entete-page">
+        <div>
+            <h1 th:text="${note.libelle}">Libellé de la note</h1>
+            <p class="sous-titre" th:text="'Note de frais n° ' + ${note.id} + ', saisie par ' + ${note.employe}"></p>
+        </div>
+    </div>
 
-<form method="post" th:action="'/notes/' + ${note.id} + '/statut'">
-    <label>Changer le statut
-        <select name="statut">
-            <option th:each="s : ${statuts}" th:value="${s}" th:text="${s}"></option>
-        </select>
-    </label>
-    <button type="submit">Enregistrer</button>
-</form>
+    <div class="detail">
+        <div class="recu-ombre">
+            <article class="recu" aria-label="Reçu de la note">
+                <div class="recu-entete">
+                    <strong th:text="${note.employe}">Employé</strong>
+                    <span th:text="${#temporals.format(#temporals.createDate(note.date, 'yyyy-MM-dd'), 'dd/MM/yyyy')}"></span>
+                </div>
 
-<p><a href="/notes">Retour à la liste</a></p>
+                <dl class="recu-lignes">
+                    <dt>Note</dt>
+                    <dd th:text="'n° ' + ${note.id}"></dd>
+                    <dt>Catégorie</dt>
+                    <dd th:text="${note.categorie}"></dd>
+                    <th:block th:if="${note.distanceKm != null}">
+                        <dt>Distance</dt>
+                        <dd th:text="${#numbers.formatDecimal(note.distanceKm, 1, 'WHITESPACE', 1, 'COMMA')} + ' km'"></dd>
+                        <dt>Barème</dt>
+                        <dd>indemnité km, sans TVA</dd>
+                    </th:block>
+                </dl>
+
+                <dl class="recu-lignes recu-montants">
+                    <dt>Montant HT</dt>
+                    <dd th:text="${#numbers.formatDecimal(note.montantHt, 1, 'WHITESPACE', 2, 'COMMA')} + ' €'"></dd>
+                    <dt>TVA</dt>
+                    <dd th:text="${#numbers.formatDecimal(note.tva, 1, 'WHITESPACE', 2, 'COMMA')} + ' €'"></dd>
+                    <div class="recu-total">
+                        <dt>Total TTC</dt>
+                        <dd th:text="${#numbers.formatDecimal(note.montantTtc, 1, 'WHITESPACE', 2, 'COMMA')} + ' €'"></dd>
+                    </div>
+                </dl>
+
+                <span class="tampon" th:classappend="'tampon-' + ${note.statut}" th:switch="${note.statut}">
+                    <th:block th:case="'VALIDEE'">Validée</th:block>
+                    <th:block th:case="'REFUSEE'">Refusée</th:block>
+                    <th:block th:case="'SOUMISE'">Soumise</th:block>
+                    <th:block th:case="*" th:text="${note.statut}"></th:block>
+                </span>
+            </article>
+        </div>
+
+        <form class="action-statut surface" method="post" th:action="'/notes/' + ${note.id} + '/statut'">
+            <h2>Statut de la note</h2>
+            <p>Valider ou refuser la note, ou la remettre en attente. Seules les notes validées
+                comptent dans le rapport mensuel et l'export.</p>
+            <fieldset class="choix-statut">
+                <legend class="sr-only">Nouveau statut</legend>
+                <label th:each="s : ${statuts}">
+                    <input type="radio" name="statut" th:value="${s}" th:checked="${s == note.statut}">
+                    <span th:replace="~{base :: statut(${s})}"></span>
+                </label>
+            </fieldset>
+            <button class="bouton" type="submit">Enregistrer le statut</button>
+        </form>
+    </div>
+
+    <a class="retour" href="/notes">Toutes les notes</a>
+</main>
 </body>
 </html>

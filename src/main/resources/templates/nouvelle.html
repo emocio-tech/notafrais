@@ -1,46 +1,82 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{base :: entete('Nouvelle note')}"></head>
 <body>
-<nav th:replace="~{base :: menu}"></nav>
-<h1>Nouvelle note de frais</h1>
+<header th:replace="~{base :: menu('nouvelle')}"></header>
 
-<p th:if="${erreur}" th:text="${erreur}" style="color:#b00020"></p>
+<main class="page">
+    <div class="entete-page">
+        <div>
+            <h1>Nouvelle note de frais</h1>
+            <p class="sous-titre">La note est enregistrée au statut « Soumise », en attente de validation.</p>
+        </div>
+    </div>
 
-<form method="post" action="/notes">
-    <p>
-        <label>Employé
-            <select name="employeId" id="employe">
-                <option th:each="e : ${employes}" th:value="${e.id}" th:text="${e.libelle}"
-                        th:attr="data-puissance=${e.puissanceFiscale},data-puissance-retenue=${e.puissanceRetenue},data-taux=${e.tauxKm}"></option>
-            </select>
-        </label>
-    </p>
-    <p><label>Date <input type="date" name="date" required></label></p>
-    <p>
-        <label>Catégorie
-            <select name="categorie" id="categorie">
-                <option>Restaurant</option>
-                <option>Transport</option>
-                <option>Hébergement</option>
-                <option>Divers</option>
-            </select>
-        </label>
-    </p>
-    <p><label>Libellé <input type="text" name="libelle" size="50" required></label></p>
-    <p>
-        <label>Montant HT <input type="number" name="montantHt" id="montantHt" step="0.01" min="0" required> €</label>
-        <span id="calcul" style="margin-left:1em"></span>
-    </p>
-    <p>
-        <label>Distance <input type="number" name="distanceKm" id="distanceKm" step="0.1" min="0" disabled> km</label>
-        <span id="bareme" style="margin-left:1em"></span><br>
-        <small>Transport : déplacement en voiture personnelle, le montant est l'indemnité kilométrique
-            calculée au barème selon la puissance fiscale du véhicule de l'employé, sans TVA.</small>
-    </p>
-    <p><small>Rappel : les frais de repas sont plafonnés à 25 € (note interne 2023).</small></p>
-    <p><button type="submit">Soumettre</button></p>
-</form>
+    <p class="message message-erreur" th:if="${erreur}" th:text="${erreur}" role="alert"></p>
+
+    <form class="formulaire surface" method="post" action="/notes">
+        <div class="deux-colonnes">
+            <label class="champ">
+                <span>Employé</span>
+                <select name="employeId" id="employe">
+                    <option th:each="e : ${employes}" th:value="${e.id}" th:text="${e.libelle}"
+                            th:attr="data-puissance=${e.puissanceFiscale},data-puissance-retenue=${e.puissanceRetenue},data-taux=${e.tauxKm}"></option>
+                </select>
+            </label>
+            <label class="champ">
+                <span>Date de la dépense</span>
+                <input type="date" name="date" required>
+            </label>
+        </div>
+
+        <div class="deux-colonnes">
+            <label class="champ">
+                <span>Catégorie</span>
+                <select name="categorie" id="categorie">
+                    <option>Restaurant</option>
+                    <option>Transport</option>
+                    <option>Hébergement</option>
+                    <option>Divers</option>
+                </select>
+            </label>
+            <label class="champ">
+                <span>Libellé</span>
+                <input type="text" name="libelle" required placeholder="Déjeuner client Nexalis">
+            </label>
+        </div>
+
+        <div class="deux-colonnes">
+            <div class="champ">
+                <label class="champ">
+                    <span>Montant HT</span>
+                    <span class="avec-unite">
+                        <input type="number" name="montantHt" id="montantHt" step="0.01" min="0" required> <span class="unite">€</span>
+                    </span>
+                </label>
+                <span id="calcul" class="calcul" aria-live="polite"></span>
+            </div>
+            <div class="champ">
+                <label class="champ">
+                    <span>Distance en voiture personnelle</span>
+                    <span class="avec-unite">
+                        <input type="number" name="distanceKm" id="distanceKm" step="0.1" min="0" disabled> <span class="unite">km</span>
+                    </span>
+                </label>
+                <span id="bareme" class="calcul" aria-live="polite"></span>
+            </div>
+        </div>
+
+        <p class="aide">Transport en voiture personnelle : saisissez la distance. Le montant est alors
+            l'indemnité kilométrique, calculée au barème selon la puissance fiscale du véhicule de
+            l'employé, sans TVA.</p>
+        <p class="aide">Rappel : les frais de repas sont plafonnés à 25 € (note interne 2023).</p>
+
+        <div class="formulaire-actions">
+            <button class="bouton" type="submit">Soumettre la note</button>
+            <a class="bouton bouton-discret" href="/notes">Annuler</a>
+        </div>
+    </form>
+</main>
 
 <script>
     (function () {
@@ -53,10 +89,10 @@
         function decrireBareme() {
             const option = employe.selectedOptions[0];
             if (!option || !option.dataset.taux) {
-                bareme.style.color = '#b00020';
+                bareme.classList.add('en-erreur');
                 return 'Aucune puissance fiscale renseignée pour cet employé : indemnité impossible.';
             }
-            bareme.style.color = '';
+            bareme.classList.remove('en-erreur');
             const puissance = option.dataset.puissance;
             const retenue = option.dataset.puissanceRetenue;
             const taux = Number(option.dataset.taux)
@@ -64,7 +100,7 @@
             const vehicule = puissance === retenue
                 ? puissance + ' CV'
                 : puissance + ' CV (barème ' + retenue + ' CV)';
-            return 'Véhicule : ' + vehicule + ' — indemnité : ' + taux + ' €/km';
+            return 'Véhicule : ' + vehicule + ', indemnité de ' + taux + ' €/km';
         }
 
         const calcul = document.getElementById('calcul');
@@ -73,7 +109,7 @@
 
         function afficherCalcul(texte, enErreur) {
             calcul.textContent = texte;
-            calcul.style.color = enErreur ? '#b00020' : '';
+            calcul.classList.toggle('en-erreur', enErreur);
         }
 
         // Le montant HT est calculé par le serveur (GET /indemnites-km), jamais ici.

@@ -1,18 +1,62 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{base :: entete('Rapport mensuel')}"></head>
 <body>
-<nav th:replace="~{base :: menu}"></nav>
-<h1 th:text="'Rapport mensuel ' + ${mois} + '/' + ${annee}">Rapport mensuel</h1>
+<header th:replace="~{base :: menu('rapport')}"></header>
 
-<table>
-    <tr><th>Employé</th><th>Total TTC validé</th></tr>
-    <tr th:each="l : ${lignes}">
-        <td th:text="${l.employe}"></td>
-        <td th:text="${#numbers.formatDecimal(l.totalTtc, 1, 'NONE', 2, 'COMMA')} + ' €'"></td>
-    </tr>
-</table>
+<main class="page"
+      th:with="nomsMois=${ {'janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'} },
+               moisPrecedent=${mois == 1 ? 12 : mois - 1}, anneePrecedente=${mois == 1 ? annee - 1 : annee},
+               moisSuivant=${mois == 12 ? 1 : mois + 1}, anneeSuivante=${mois == 12 ? annee + 1 : annee},
+               total=${#lists.isEmpty(lignes) ? 0 : #aggregates.sum(lignes.![totalTtc])}">
+    <div class="entete-page">
+        <div>
+            <h1 th:text="'Rapport de ' + ${nomsMois[mois - 1]} + ' ' + ${annee}">Rapport mensuel</h1>
+            <p class="sous-titre">Total TTC des notes validées, par employé.</p>
+        </div>
+        <nav class="navigation-mois" aria-label="Changer de mois">
+            <a class="bouton bouton-discret" th:href="@{/rapports/{a}/{m}(a=${anneePrecedente}, m=${moisPrecedent})}"
+               th:attr="aria-label='Mois précédent : ' + ${nomsMois[moisPrecedent - 1]} + ' ' + ${anneePrecedente}"
+               th:text="'‹ ' + ${#strings.capitalize(nomsMois[moisPrecedent - 1])}">Mois précédent</a>
+            <a class="bouton bouton-discret" th:href="@{/rapports/{a}/{m}(a=${anneeSuivante}, m=${moisSuivant})}"
+               th:attr="aria-label='Mois suivant : ' + ${nomsMois[moisSuivant - 1]} + ' ' + ${anneeSuivante}"
+               th:text="${#strings.capitalize(nomsMois[moisSuivant - 1])} + ' ›'">Mois suivant</a>
+            <a class="bouton" th:href="@{/export/{a}/{m}(a=${annee}, m=${mois})}">Exporter en CSV</a>
+        </nav>
+    </div>
 
-<p><a href="/notes">Retour à la liste</a></p>
+    <div class="surface tableau-defilant">
+        <table th:unless="${#lists.isEmpty(lignes)}">
+            <thead>
+            <tr>
+                <th scope="col">Employé</th>
+                <th scope="col" class="part">Part du mois</th>
+                <th scope="col" class="montant">Total TTC validé</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="l : ${lignes}" th:with="part=${l.totalTtc * 100 / total}">
+                <td th:text="${l.employe}"></td>
+                <td class="part">
+                    <span class="discret" th:text="${#numbers.formatDecimal(part, 1, 0)} + ' %'"></span>
+                    <span class="part-barre" aria-hidden="true"><span th:style="'width:' + ${part} + '%'"></span></span>
+                </td>
+                <td class="montant" th:text="${#numbers.formatDecimal(l.totalTtc, 1, 'WHITESPACE', 2, 'COMMA')} + ' €'"></td>
+            </tr>
+            </tbody>
+            <tfoot>
+            <tr>
+                <td>Total du mois</td>
+                <td class="part"></td>
+                <td class="montant" th:text="${#numbers.formatDecimal(total, 1, 'WHITESPACE', 2, 'COMMA')} + ' €'"></td>
+            </tr>
+            </tfoot>
+        </table>
+        <p class="vide" th:if="${#lists.isEmpty(lignes)}">
+            Aucune note validée sur ce mois. Les notes soumises ou refusées n'apparaissent pas dans le rapport.
+            <a href="/notes?status=SOUMISE">Voir les notes en attente</a>
+        </p>
+    </div>
+</main>
 </body>
 </html>

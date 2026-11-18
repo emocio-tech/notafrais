@@ -1,0 +1,752 @@
+/* NotaFrais : interface interne des notes de frais.
+   Une seule idée forte : la note affichée comme un reçu tamponné (page détail).
+   Tout le reste reste sobre : fond ardoise clair, encre bleu-gris, accent « bille ». */
+
+@font-face {
+    font-family: "Instrument Sans";
+    src: url("/fonts/instrument-sans-latin.woff2") format("woff2");
+    font-weight: 400 700;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Spline Sans Mono";
+    src: url("/fonts/spline-sans-mono-latin.woff2") format("woff2");
+    font-weight: 400 600;
+    font-display: swap;
+}
+
+:root {
+    --papier: #f2f4f6;
+    --blanc: #ffffff;
+    --encre: #1b2430;
+    --graphite: #5a6573;
+    --filet: #d8dde3;
+    --bille: #2c46c4;
+    --bille-fond: #e8ecfb;
+
+    --validee: #1d7348;
+    --validee-fond: #e3f2ea;
+    --refusee: #b0281f;
+    --refusee-fond: #fbe7e5;
+    --soumise: #8a5a00;
+    --soumise-fond: #fbf0d9;
+
+    --texte: "Instrument Sans", system-ui, sans-serif;
+    --ticket: "Spline Sans Mono", ui-monospace, monospace;
+
+    /* Échelle typographique (quarte augmentée, base 16 px) */
+    --t-petit: 0.8125rem;
+    --t-courant: 1rem;
+    --t-moyen: 1.25rem;
+    --t-titre: 1.75rem;
+    --t-grand: 2.5rem;
+
+    --rayon: 6px;
+    color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--papier);
+    color: var(--encre);
+    font-family: var(--texte);
+    font-size: var(--t-courant);
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+}
+
+a {
+    color: var(--bille);
+    text-underline-offset: 0.2em;
+}
+
+:focus-visible {
+    outline: 2px solid var(--bille);
+    outline-offset: 2px;
+}
+
+h1,
+h2 {
+    margin: 0;
+    font-weight: 650;
+    letter-spacing: -0.015em;
+    line-height: 1.15;
+}
+
+h1 {
+    font-size: var(--t-titre);
+}
+
+h2 {
+    font-size: var(--t-moyen);
+}
+
+/* ---------- Barre du haut ---------- */
+
+.barre {
+    background: var(--blanc);
+    border-bottom: 1px solid var(--filet);
+}
+
+.barre-contenu {
+    max-width: 72rem;
+    margin: 0 auto;
+    padding: 0.75rem 1rem;
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+}
+
+.marque {
+    font-size: var(--t-moyen);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    color: var(--encre);
+    text-decoration: none;
+    /* Bord perforé du reçu, en rappel discret sous le nom */
+    padding-bottom: 0.15rem;
+    background: radial-gradient(circle, var(--filet) 1.2px, transparent 1.6px) bottom left / 6px 3px repeat-x;
+}
+
+.navigation {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    flex-wrap: wrap;
+    margin-left: auto;
+}
+
+.navigation a {
+    color: var(--graphite);
+    text-decoration: none;
+    padding: 0.4rem 0.75rem;
+    border-radius: var(--rayon);
+}
+
+.navigation a:hover {
+    color: var(--encre);
+    background: var(--papier);
+}
+
+.navigation a[aria-current="page"] {
+    color: var(--encre);
+    font-weight: 600;
+}
+
+.navigation .bouton {
+    margin-left: 0.5rem;
+}
+
+/* ---------- Mise en page ---------- */
+
+.page {
+    max-width: 72rem;
+    margin: 0 auto;
+    padding: 2rem 1rem 4rem;
+}
+
+.entete-page {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+}
+
+.sous-titre {
+    margin: 0.35rem 0 0;
+    color: var(--graphite);
+}
+
+.surface {
+    background: var(--blanc);
+    border: 1px solid var(--filet);
+    border-radius: var(--rayon);
+}
+
+.retour {
+    display: inline-block;
+    margin-top: 2rem;
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* ---------- Boutons et champs ---------- */
+
+.bouton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font: inherit;
+    font-weight: 600;
+    padding: 0.5rem 1rem;
+    border-radius: var(--rayon);
+    border: 1px solid var(--bille);
+    background: var(--bille);
+    color: var(--blanc);
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.navigation a.bouton,
+.navigation a.bouton:hover {
+    color: var(--blanc);
+    background: var(--bille);
+}
+
+.bouton:hover {
+    background: #2239a8;
+}
+
+.bouton-discret {
+    background: var(--blanc);
+    color: var(--encre);
+    border-color: var(--filet);
+}
+
+.bouton-discret:hover {
+    background: var(--papier);
+}
+
+.champ {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+}
+
+.champ > span:first-child {
+    font-size: var(--t-petit);
+    font-weight: 600;
+    color: var(--graphite);
+}
+
+input,
+select {
+    font: inherit;
+    color: var(--encre);
+    background: var(--blanc);
+    border: 1px solid var(--filet);
+    border-radius: var(--rayon);
+    padding: 0 0.65rem;
+    height: 2.625rem;
+}
+
+input:disabled {
+    background: var(--papier);
+    color: var(--graphite);
+    cursor: not-allowed;
+}
+
+.avec-unite {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.avec-unite input {
+    flex: 1;
+    min-width: 0;
+    text-align: right;
+}
+
+.aide {
+    margin: 0;
+    font-size: var(--t-petit);
+    color: var(--graphite);
+    max-width: 60ch;
+}
+
+/* ---------- Messages ---------- */
+
+.message {
+    margin: 0 0 1.5rem;
+    padding: 0.75rem 1rem;
+    border-radius: var(--rayon);
+    border-left: 4px solid;
+    max-width: 60rem;
+}
+
+.message-info {
+    background: var(--soumise-fond);
+    border-color: var(--soumise);
+}
+
+.message-erreur {
+    background: var(--refusee-fond);
+    border-color: var(--refusee);
+}
+
+.en-erreur {
+    color: var(--refusee);
+}
+
+/* ---------- Statuts ---------- */
+
+.statut {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: var(--t-petit);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.statut::before {
+    content: "";
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.statut-VALIDEE {
+    color: var(--validee);
+}
+
+.statut-REFUSEE {
+    color: var(--refusee);
+}
+
+.statut-SOUMISE {
+    color: var(--soumise);
+}
+
+/* ---------- Liste des notes ---------- */
+
+.filtres {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.75rem 1rem;
+    flex-wrap: wrap;
+    padding: 1rem;
+    margin-bottom: 1rem;
+}
+
+.filtres .champ {
+    flex: 1 1 11rem;
+}
+
+.filtres-actions {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.tableau-defilant {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th,
+td {
+    padding: 0.7rem 1rem;
+    text-align: left;
+    vertical-align: top;
+}
+
+thead th {
+    font-size: var(--t-petit);
+    font-weight: 600;
+    color: var(--graphite);
+    border-bottom: 1px solid var(--filet);
+    white-space: nowrap;
+}
+
+tbody tr + tr td {
+    border-top: 1px solid var(--papier);
+}
+
+tbody tr:hover td {
+    background: #f8f9fb;
+}
+
+.montant {
+    text-align: right;
+    white-space: nowrap;
+}
+
+.discret {
+    color: var(--graphite);
+}
+
+.libelle-note a {
+    color: var(--encre);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.libelle-note a:hover {
+    color: var(--bille);
+    text-decoration: underline;
+}
+
+.libelle-note small {
+    display: block;
+    color: var(--graphite);
+}
+
+.vide {
+    padding: 3rem 1rem;
+    text-align: center;
+    color: var(--graphite);
+}
+
+/* ---------- Détail : le reçu tamponné ---------- */
+
+.detail {
+    display: grid;
+    grid-template-columns: minmax(0, 26rem) minmax(0, 1fr);
+    gap: 2.5rem;
+    align-items: start;
+}
+
+.recu {
+    position: relative;
+    background: var(--blanc);
+    font-family: var(--ticket);
+    font-size: 0.9rem;
+    padding: 2rem 1.75rem 6.5rem;
+    /* Bord bas en dents de scie, comme un ticket arraché */
+    mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 14px 100%;
+}
+
+/* L'ombre est portée par le conteneur : le masque du reçu la couperait. */
+.recu-ombre {
+    filter: drop-shadow(0 1px 0 var(--filet)) drop-shadow(0 14px 18px rgba(27, 36, 48, 0.16));
+}
+
+.recu-entete {
+    text-align: center;
+    padding-bottom: 1rem;
+    border-bottom: 1px dashed var(--filet);
+}
+
+.recu-entete strong {
+    display: block;
+    font-size: 1.05rem;
+}
+
+.recu-lignes {
+    margin: 1rem 0;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.35rem 1rem;
+}
+
+.recu-lignes dt {
+    color: var(--graphite);
+}
+
+.recu-lignes dd {
+    margin: 0;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.recu-montants {
+    border-top: 1px dashed var(--filet);
+    padding-top: 1rem;
+    margin-bottom: 0;
+}
+
+.recu-total {
+    display: contents;
+}
+
+.recu-total dt,
+.recu-total dd {
+    color: var(--encre);
+    font-weight: 600;
+    font-size: 1.15rem;
+    padding-top: 0.5rem;
+}
+
+.tampon {
+    position: absolute;
+    right: 1.75rem;
+    bottom: 2.25rem;
+    padding: 0.3rem 0.8rem;
+    border: 3px double currentColor;
+    border-radius: 4px;
+    font-family: var(--texte);
+    font-weight: 700;
+    font-size: 1.15rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transform: rotate(-11deg);
+    opacity: 0.82;
+    mix-blend-mode: multiply;
+    animation: tampon 420ms cubic-bezier(0.2, 0.9, 0.3, 1.25) 250ms both;
+}
+
+.tampon-VALIDEE {
+    color: var(--validee);
+}
+
+.tampon-REFUSEE {
+    color: var(--refusee);
+}
+
+.tampon-SOUMISE {
+    color: var(--soumise);
+}
+
+@keyframes tampon {
+    from {
+        opacity: 0;
+        transform: rotate(-11deg) scale(1.6);
+    }
+    to {
+        opacity: 0.82;
+        transform: rotate(-11deg) scale(1);
+    }
+}
+
+.action-statut {
+    padding: 1.5rem;
+}
+
+.action-statut p {
+    margin: 0.4rem 0 1.25rem;
+    color: var(--graphite);
+}
+
+.choix-statut {
+    border: 0;
+    margin: 0 0 1.25rem;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.choix-statut label {
+    position: relative;
+}
+
+.choix-statut input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    min-height: 0;
+}
+
+.choix-statut span {
+    display: inline-block;
+    padding: 0.45rem 0.9rem;
+    border: 1px solid var(--filet);
+    border-radius: 999px;
+    font-weight: 600;
+    cursor: pointer;
+    background: var(--blanc);
+}
+
+.choix-statut input:focus-visible + span {
+    outline: 2px solid var(--bille);
+    outline-offset: 2px;
+}
+
+.choix-statut input:checked + .statut-VALIDEE {
+    background: var(--validee-fond);
+    border-color: var(--validee);
+}
+
+.choix-statut input:checked + .statut-REFUSEE {
+    background: var(--refusee-fond);
+    border-color: var(--refusee);
+}
+
+.choix-statut input:checked + .statut-SOUMISE {
+    background: var(--soumise-fond);
+    border-color: var(--soumise);
+}
+
+/* ---------- Nouvelle note ---------- */
+
+.formulaire {
+    max-width: 40rem;
+    padding: 1.75rem;
+    display: grid;
+    gap: 1.25rem;
+}
+
+.formulaire .deux-colonnes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+}
+
+.indemnite {
+    display: grid;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    background: var(--papier);
+    border-radius: var(--rayon);
+}
+
+.indemnite[hidden] {
+    display: none;
+}
+
+.calcul {
+    font-size: var(--t-petit);
+    color: var(--graphite);
+    min-height: 1.2em;
+}
+
+.formulaire-actions {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    padding-top: 0.25rem;
+}
+
+/* ---------- Rapport ---------- */
+
+.navigation-mois {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.part {
+    width: 40%;
+}
+
+.part-barre {
+    display: block;
+    height: 0.5rem;
+    border-radius: 999px;
+    background: var(--bille-fond);
+    overflow: hidden;
+    margin-top: 0.45rem;
+}
+
+.part-barre span {
+    display: block;
+    height: 100%;
+    background: var(--bille);
+}
+
+tfoot td {
+    border-top: 1px solid var(--filet);
+    font-weight: 650;
+}
+
+/* ---------- Petits écrans ---------- */
+
+@media (max-width: 760px) {
+    .detail {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .formulaire .deux-colonnes {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .part {
+        width: auto;
+    }
+
+    h1 {
+        font-size: 1.5rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tampon {
+        animation: none;
+    }
+}
+
+/* Unité à droite d'un champ : largeur fixe pour aligner les champs côte à côte */
+.unite {
+    min-width: 1.75rem;
+    color: var(--graphite);
+}
+
+/* Liste des notes sur petit écran : chaque note devient un bloc compact
+   (note et TTC, puis employé et statut, puis date) ; HT et catégorie sont au détail. */
+@media (max-width: 760px) {
+    .tableau-notes thead {
+        display: none;
+    }
+
+    .tableau-notes,
+    .tableau-notes tbody {
+        display: block;
+    }
+
+    .tableau-notes tr {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas:
+            "note ttc"
+            "employe statut"
+            "date date";
+        gap: 0.2rem 1rem;
+        padding: 0.85rem 1rem;
+    }
+
+    .tableau-notes tbody tr + tr {
+        border-top: 1px solid var(--filet);
+    }
+
+    .tableau-notes td,
+    .tableau-notes tbody tr + tr td {
+        padding: 0;
+        border: 0;
+        background: none;
+    }
+
+    .tableau-notes .libelle-note {
+        grid-area: note;
+    }
+
+    .tableau-notes .col-ttc {
+        grid-area: ttc;
+        font-weight: 600;
+    }
+
+    .tableau-notes .col-employe {
+        grid-area: employe;
+        color: var(--graphite);
+    }
+
+    .tableau-notes .col-statut {
+        grid-area: statut;
+        text-align: right;
+    }
+
+    .tableau-notes .col-date {
+        grid-area: date;
+        font-size: var(--t-petit);
+    }
+
+    .tableau-notes .col-ht,
+    .tableau-notes .col-categorie {
+        display: none;
+    }
+}
