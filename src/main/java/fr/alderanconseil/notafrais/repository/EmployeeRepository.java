@@ -1,13 +1,11 @@
 package fr.alderanconseil.notafrais.repository;
 
 import fr.alderanconseil.notafrais.model.entity.EmployeeEntity;
+import fr.alderanconseil.notafrais.repository.projection.EmployeeSummary;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -22,25 +20,13 @@ public interface EmployeeRepository extends JpaRepository<EmployeeEntity, Long> 
     Optional<Integer> recupererPuissanceFiscale(long employeId);
 
     /**
-     * Employés triés par nom complet (prénom puis nom).
+     * Liste l'identifiant, le nom complet et la puissance fiscale (éventuellement nulle)
+     * des employés, triés par nom complet, pour les formulaires.
      */
-    @Query("select e from EmployeeEntity e order by concat(e.prenom, ' ', e.nom)")
-    List<EmployeeEntity> listerParNomComplet();
-
-    /**
-     * Liste l'identifiant, le nom complet ({@code libelle}) et la puissance fiscale
-     * ({@code puissance_fiscale}, éventuellement nulle) des employés, pour les formulaires.
-     * Les maps renvoyées sont modifiables.
-     */
-    default List<Map<String, Object>> listerEmployes() {
-        List<Map<String, Object>> employes = new ArrayList<>();
-        for (EmployeeEntity employe : listerParNomComplet()) {
-            Map<String, Object> ligne = new LinkedHashMap<>();
-            ligne.put("id", employe.getId());
-            ligne.put("libelle", employe.getNomComplet());
-            ligne.put("puissance_fiscale", employe.getPuissanceFiscale());
-            employes.add(ligne);
-        }
-        return employes;
-    }
+    @Query("""
+            select e.id as id, concat(e.prenom, ' ', e.nom) as libelle, e.puissanceFiscale as puissanceFiscale
+            from EmployeeEntity e
+            order by concat(e.prenom, ' ', e.nom)
+            """)
+    List<EmployeeSummary> listerEmployes();
 }

@@ -12,8 +12,9 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestHeader;
 
 import java.nio.charset.StandardCharsets;
+import fr.alderanconseil.notafrais.dto.ReportLineDto;
+
 import java.util.List;
-import java.util.Map;
 
 /**
  * Export CSV et rapport mensuel des notes de frais.
@@ -50,7 +51,7 @@ public class ReportController {
     public Object rapport(@PathVariable int annee, @PathVariable int mois,
                           @RequestHeader(value = "Accept", required = false) String accept,
                           Model model) {
-        List<Map<String, Object>> lignes = serviceRapports.calculerRapportMensuel(annee, mois);
+        List<ReportLineDto> lignes = serviceRapports.calculerRapportMensuel(annee, mois);
         if (accept != null && accept.contains("text/html")) {
             model.addAttribute("annee", annee);
             model.addAttribute("mois", mois);

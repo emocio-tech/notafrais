@@ -1,5 +1,6 @@
 package fr.alderanconseil.notafrais.controller;
 
+import fr.alderanconseil.notafrais.dto.ErrorDto;
 import fr.alderanconseil.notafrais.exception.UnknownMileageRateException;
 import fr.alderanconseil.notafrais.exception.InvalidCategoryException;
 import fr.alderanconseil.notafrais.exception.BusinessException;
@@ -10,8 +11,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-import java.util.Map;
-
 /**
  * Traduit les erreurs métier en réponses HTTP, de façon centralisée.
  */
@@ -19,31 +18,31 @@ import java.util.Map;
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(ExpenseNotFoundException.class)
-    public ResponseEntity<Map<String, Object>> noteIntrouvable(ExpenseNotFoundException erreur) {
+    public ResponseEntity<ErrorDto> noteIntrouvable(ExpenseNotFoundException erreur) {
         return reponse(HttpStatus.NOT_FOUND, erreur);
     }
 
     @ExceptionHandler(InvalidCategoryException.class)
-    public ResponseEntity<Map<String, Object>> categorieInvalide(InvalidCategoryException erreur) {
+    public ResponseEntity<ErrorDto> categorieInvalide(InvalidCategoryException erreur) {
         return reponse(HttpStatus.UNPROCESSABLE_CONTENT, erreur);
     }
 
     @ExceptionHandler(MealCeilingExceededException.class)
-    public ResponseEntity<Map<String, Object>> plafondDepasse(MealCeilingExceededException erreur) {
+    public ResponseEntity<ErrorDto> plafondDepasse(MealCeilingExceededException erreur) {
         return reponse(HttpStatus.UNPROCESSABLE_CONTENT, erreur);
     }
 
     @ExceptionHandler(UnknownMileageRateException.class)
-    public ResponseEntity<Map<String, Object>> baremeInconnu(UnknownMileageRateException erreur) {
+    public ResponseEntity<ErrorDto> baremeInconnu(UnknownMileageRateException erreur) {
         return reponse(HttpStatus.UNPROCESSABLE_CONTENT, erreur);
     }
 
     @ExceptionHandler(BusinessException.class)
-    public ResponseEntity<Map<String, Object>> erreurMetier(BusinessException erreur) {
+    public ResponseEntity<ErrorDto> erreurMetier(BusinessException erreur) {
         return reponse(HttpStatus.BAD_REQUEST, erreur);
     }
 
-    private ResponseEntity<Map<String, Object>> reponse(HttpStatus statut, BusinessException erreur) {
-        return ResponseEntity.status(statut).body(Map.of("erreur", erreur.getMessage()));
+    private ResponseEntity<ErrorDto> reponse(HttpStatus statut, BusinessException erreur) {
+        return ResponseEntity.status(statut).body(new ErrorDto(erreur.getMessage()));
     }
 }

@@ -12,7 +12,7 @@
         <label>Employé
             <select name="employeId" id="employe">
                 <option th:each="e : ${employes}" th:value="${e.id}" th:text="${e.libelle}"
-                        th:attr="data-puissance=${e['puissanceFiscale']},data-puissance-retenue=${e['puissanceRetenue']},data-taux=${e['tauxKm']}"></option>
+                        th:attr="data-puissance=${e.puissanceFiscale},data-puissance-retenue=${e.puissanceRetenue},data-taux=${e.tauxKm}"></option>
             </select>
         </label>
     </p>

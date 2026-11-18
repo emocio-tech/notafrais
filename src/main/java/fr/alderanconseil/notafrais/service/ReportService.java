@@ -1,5 +1,7 @@
 package fr.alderanconseil.notafrais.service;
 
+import fr.alderanconseil.notafrais.dto.ReportLineDto;
+import fr.alderanconseil.notafrais.mapper.ReportMapper;
 import fr.alderanconseil.notafrais.repository.EmployeeRepository;
 import fr.alderanconseil.notafrais.repository.ExpenseRepository;
 import fr.alderanconseil.notafrais.exception.ExpenseNotFoundException;
@@ -7,8 +9,6 @@ import fr.alderanconseil.notafrais.model.Expense;
 import fr.alderanconseil.notafrais.model.ExpenseStatus;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -21,17 +21,19 @@ public class ReportService {
 
     private final ExpenseRepository bdd;
     private final EmployeeRepository employeRepository;
+    private final ReportMapper mapper;
 
-    public ReportService(ExpenseRepository bdd, EmployeeRepository employeRepository) {
+    public ReportService(ExpenseRepository bdd, EmployeeRepository employeRepository, ReportMapper mapper) {
         this.bdd = bdd;
         this.employeRepository = employeRepository;
+        this.mapper = mapper;
     }
 
     /**
      * Calcule le total TTC des notes validées de chaque employé sur un mois,
      * trié par employé.
      */
-    public List<Map<String, Object>> calculerRapportMensuel(int annee, int mois) {
+    public List<ReportLineDto> calculerRapportMensuel(int annee, int mois) {
         Map<String, Double> totaux = new TreeMap<>();
         for (Expense note : bdd.listerNotesDuMois(annee, mois)) {
             if (!ExpenseStatus.VALIDEE.name().equals(note.statut())) {
@@ -40,14 +42,9 @@ public class ReportService {
             double ttc = VatService.calculerTtc(note);
             totaux.merge(note.employe(), ttc, Double::sum);
         }
-        List<Map<String, Object>> lignes = new ArrayList<>();
-        totaux.forEach((employe, total) -> {
-            Map<String, Object> ligne = new LinkedHashMap<>();
-            ligne.put("employe", employe);
-            ligne.put("totalTtc", Math.round(total * 100) / 100.0);
-            lignes.add(ligne);
-        });
-        return lignes;
+        return totaux.entrySet().stream()
+                .map(total -> mapper.toDto(total.getKey(), Math.round(total.getValue() * 100) / 100.0))
+                .toList();
     }
 
     /**

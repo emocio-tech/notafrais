@@ -1,7 +1,9 @@
 package fr.alderanconseil.notafrais.service;
 
 import fr.alderanconseil.notafrais.exception.UnknownMileageRateException;
+import fr.alderanconseil.notafrais.dto.MileageAllowanceDto;
 import fr.alderanconseil.notafrais.exception.BusinessException;
+import fr.alderanconseil.notafrais.mapper.MileageAllowanceMapper;
 import fr.alderanconseil.notafrais.model.MileageAllowance;
 import org.springframework.stereotype.Service;
 
@@ -31,6 +33,20 @@ public class MileageAllowanceService {
             5, 0.636,
             6, 0.665,
             7, 0.697);
+
+    private final MileageAllowanceMapper mapper;
+
+    public MileageAllowanceService(MileageAllowanceMapper mapper) {
+        this.mapper = mapper;
+    }
+
+    /**
+     * Simule l'indemnité d'un déplacement pour une puissance fiscale et une distance données
+     * (API). Mêmes règles et mêmes erreurs que {@link #calculerIndemnite(int, double)}.
+     */
+    public MileageAllowanceDto simulerIndemnite(int puissanceFiscale, double distanceKm) {
+        return mapper.toDto(calculerIndemnite(puissanceFiscale, distanceKm));
+    }
 
     /**
      * Calcule l'indemnité d'un déplacement (taux du barème × distance), arrondie au centime.

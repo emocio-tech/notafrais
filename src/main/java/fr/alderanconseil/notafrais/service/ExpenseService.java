@@ -1,23 +1,32 @@
 package fr.alderanconseil.notafrais.service;
 
-import fr.alderanconseil.notafrais.repository.EmployeeRepository;
-import fr.alderanconseil.notafrais.repository.ExpenseRepository;
-import fr.alderanconseil.notafrais.exception.UnknownMileageRateException;
-import fr.alderanconseil.notafrais.exception.InvalidCategoryException;
+import fr.alderanconseil.notafrais.dto.EmployeeDto;
+import fr.alderanconseil.notafrais.dto.EmployeeFormDto;
+import fr.alderanconseil.notafrais.dto.ExpenseDto;
+import fr.alderanconseil.notafrais.dto.ExpenseRequestDto;
+import fr.alderanconseil.notafrais.dto.MileageAllowanceDto;
+import fr.alderanconseil.notafrais.dto.SavedExpenseDto;
 import fr.alderanconseil.notafrais.exception.BusinessException;
 import fr.alderanconseil.notafrais.exception.ExpenseNotFoundException;
+import fr.alderanconseil.notafrais.exception.InvalidCategoryException;
 import fr.alderanconseil.notafrais.exception.MealCeilingExceededException;
+import fr.alderanconseil.notafrais.exception.UnknownMileageRateException;
+import fr.alderanconseil.notafrais.mapper.EmployeeMapper;
+import fr.alderanconseil.notafrais.mapper.ExpenseMapper;
+import fr.alderanconseil.notafrais.mapper.MileageAllowanceMapper;
 import fr.alderanconseil.notafrais.model.MileageAllowance;
-import fr.alderanconseil.notafrais.model.Expense;
 import fr.alderanconseil.notafrais.model.SavedExpense;
+import fr.alderanconseil.notafrais.repository.EmployeeRepository;
+import fr.alderanconseil.notafrais.repository.ExpenseRepository;
+import fr.alderanconseil.notafrais.repository.projection.EmployeeSummary;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Map;
 
 /**
  * Logique métier des notes de frais : consultation, création et suivi du statut.
+ * Les méthodes appelées par les controllers renvoient des DTO.
  */
 @Service
 public class ExpenseService {
@@ -27,22 +36,29 @@ public class ExpenseService {
     private final ExpenseRepository bdd;
     private final EmployeeRepository employeRepository;
     private final MileageAllowanceService serviceIndemnitesKm;
+    private final ExpenseMapper expenseMapper;
+    private final EmployeeMapper employeeMapper;
+    private final MileageAllowanceMapper mileageAllowanceMapper;
 
     @Value("${notafrais.plafond-repas-eur}")
     private double plafondRepas;
 
     public ExpenseService(ExpenseRepository bdd, EmployeeRepository employeRepository,
-                          MileageAllowanceService serviceIndemnitesKm) {
+                          MileageAllowanceService serviceIndemnitesKm, ExpenseMapper expenseMapper,
+                          EmployeeMapper employeeMapper, MileageAllowanceMapper mileageAllowanceMapper) {
         this.bdd = bdd;
         this.employeRepository = employeRepository;
         this.serviceIndemnitesKm = serviceIndemnitesKm;
+        this.expenseMapper = expenseMapper;
+        this.employeeMapper = employeeMapper;
+        this.mileageAllowanceMapper = mileageAllowanceMapper;
     }
 
     /**
      * Liste les notes selon les filtres optionnels employé, mois et statut.
      */
-    public List<Expense> listerNotes(Long employeId, String mois, String statut) {
-        return bdd.listerNotes(employeId, mois, statut);
+    public List<ExpenseDto> listerNotes(Long employeId, String mois, String statut) {
+        return expenseMapper.toDtos(bdd.listerNotes(employeId, mois, statut));
     }
 
     /**
@@ -50,9 +66,9 @@ public class ExpenseService {
      *
      * @throws ExpenseNotFoundException si aucune note ne porte cet identifiant
      */
-    public Expense recupererNote(long noteId) {
-        return bdd.recupererNote(noteId)
-                .orElseThrow(() -> new ExpenseNotFoundException("Note " + noteId + " introuvable."));
+    public ExpenseDto recupererNote(long noteId) {
+        return expenseMapper.toDto(bdd.recupererNote(noteId)
+                .orElseThrow(() -> new ExpenseNotFoundException("Note " + noteId + " introuvable.")));
     }
 
     /**
@@ -63,24 +79,26 @@ public class ExpenseService {
      * selon la puissance fiscale du véhicule de l'employé (le montant saisi est ignoré).
      * Sans distance, le montant HT est obligatoire.
      *
-     * @param montantHt  montant HT saisi, ignoré si une distance est fournie
-     * @param distanceKm distance du déplacement en voiture personnelle, ou {@code null}
-     * @throws InvalidCategoryException si la catégorie n'est pas reconnue, ou si une distance
-     *                           accompagne une note qui n'est pas de transport
-     * @throws ExpenseNotFoundException   si une distance est fournie pour un employé inconnu
-     * @throws UnknownMileageRateException     si l'employé n'a pas de puissance fiscale renseignée
-     * @throws BusinessException      si le montant HT manque sur une note sans distance
-     * @throws MealCeilingExceededException    si une note de repas dépasse le plafond autorisé
+     * @throws InvalidCategoryException     si la catégorie n'est pas reconnue, ou si une distance
+     *                                      accompagne une note qui n'est pas de transport
+     * @throws ExpenseNotFoundException     si une distance est fournie pour un employé inconnu
+     * @throws UnknownMileageRateException  si l'employé n'a pas de puissance fiscale renseignée
+     * @throws BusinessException            si le montant HT manque sur une note sans distance
+     * @throws MealCeilingExceededException si une note de repas dépasse le plafond autorisé
      */
-    public SavedExpense enregistrerNote(long employeId, String date, String categorie,
-                                           String libelle, Double montantHt, Double distanceKm) {
+    public SavedExpenseDto enregistrerNote(ExpenseRequestDto requete) {
+        long employeId = requete.employeId();
+        String categorie = requete.categorie();
+        Double montantHt = requete.montantHt();
+        Double distanceKm = requete.distanceKm();
         if (!VatService.estCategorieConnue(categorie)) {
             throw new InvalidCategoryException("Catégorie inconnue : " + categorie + ".");
         }
         if (distanceKm != null) {
             MileageAllowance indemnite = calculerIndemniteDeplacement(employeId, categorie, distanceKm);
-            long id = bdd.enregistrerNote(employeId, date, categorie, libelle, indemnite.indemnite(), distanceKm);
-            return new SavedExpense(id, indemnite);
+            long id = bdd.enregistrerNote(employeId, requete.date(), categorie, requete.libelle(),
+                    indemnite.indemnite(), distanceKm);
+            return expenseMapper.toDto(new SavedExpense(id, indemnite));
         }
         if (montantHt == null) {
             throw new BusinessException("Le montant HT est obligatoire, sauf pour un déplacement en voiture "
@@ -90,7 +108,8 @@ public class ExpenseService {
             throw new MealCeilingExceededException(String.format(java.util.Locale.FRENCH,
                     "Le montant dépasse le plafond repas (%.2f €).", plafondRepas));
         }
-        return new SavedExpense(bdd.enregistrerNote(employeId, date, categorie, libelle, montantHt, null), null);
+        long id = bdd.enregistrerNote(employeId, requete.date(), categorie, requete.libelle(), montantHt, null);
+        return expenseMapper.toDto(new SavedExpense(id, null));
     }
 
     private MileageAllowance calculerIndemniteDeplacement(long employeId, String categorie, double distanceKm) {
@@ -102,14 +121,18 @@ public class ExpenseService {
     }
 
     /**
-     * Calcule l'indemnité kilométrique d'un déplacement d'un employé, selon la puissance
-     * fiscale de son véhicule.
+     * Simule l'indemnité kilométrique d'un déplacement d'un employé, selon la puissance
+     * fiscale de son véhicule (affichage à la volée dans le formulaire de saisie).
      *
-     * @throws ExpenseNotFoundException si aucun employé ne porte cet identifiant
-     * @throws UnknownMileageRateException   si l'employé n'a pas de puissance fiscale renseignée
-     * @throws BusinessException    si la distance est négative
+     * @throws ExpenseNotFoundException    si aucun employé ne porte cet identifiant
+     * @throws UnknownMileageRateException si l'employé n'a pas de puissance fiscale renseignée
+     * @throws BusinessException           si la distance est négative
      */
-    public MileageAllowance calculerIndemniteEmploye(long employeId, double distanceKm) {
+    public MileageAllowanceDto simulerIndemniteEmploye(long employeId, double distanceKm) {
+        return mileageAllowanceMapper.toDto(calculerIndemniteEmploye(employeId, distanceKm));
+    }
+
+    private MileageAllowance calculerIndemniteEmploye(long employeId, double distanceKm) {
         if (!employeRepository.existsById(employeId)) {
             throw new ExpenseNotFoundException("Employé " + employeId + " introuvable.");
         }
@@ -129,26 +152,24 @@ public class ExpenseService {
     /**
      * Liste les employés (identifiant et nom complet) pour les formulaires.
      */
-    public List<Map<String, Object>> listerEmployes() {
-        return employeRepository.listerEmployes();
+    public List<EmployeeDto> listerEmployes() {
+        return employeeMapper.toDtos(employeRepository.listerEmployes());
     }
 
     /**
      * Liste les employés pour le formulaire de saisie, avec pour ceux qui ont une
      * puissance fiscale renseignée le barème kilométrique applicable : puissance
-     * retenue, taux au km et éventuel ajustement de puissance.
+     * retenue et taux au km.
      */
-    public List<Map<String, Object>> listerEmployesPourSaisie() {
-        List<Map<String, Object>> employes = employeRepository.listerEmployes();
-        for (Map<String, Object> employe : employes) {
-            if (employe.get("puissance_fiscale") instanceof Number puissance) {
-                MileageAllowance bareme = serviceIndemnitesKm.calculerIndemnite(puissance.intValue(), 0);
-                employe.put("puissanceFiscale", bareme.puissanceFiscale());
-                employe.put("puissanceRetenue", bareme.puissanceRetenue());
-                employe.put("tauxKm", bareme.tauxKm());
-            }
-        }
-        return employes;
+    public List<EmployeeFormDto> listerEmployesPourSaisie() {
+        return employeRepository.listerEmployes().stream()
+                .map(employe -> employeeMapper.toFormDto(employe, bareme(employe)))
+                .toList();
+    }
+
+    private MileageAllowance bareme(EmployeeSummary employe) {
+        Integer puissance = employe.getPuissanceFiscale();
+        return puissance == null ? null : serviceIndemnitesKm.calculerIndemnite(puissance, 0);
     }
 
     /**

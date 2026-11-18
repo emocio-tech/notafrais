@@ -1,11 +1,11 @@
 package fr.alderanconseil.notafrais;
 
 import fr.alderanconseil.notafrais.repository.EmployeeRepository;
+import fr.alderanconseil.notafrais.repository.projection.EmployeeSummary;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -72,29 +72,27 @@ class EmployeeRepositoryTest extends BaseRepositoryTest {
                 "Lucas Berger", "Léa Fontaine", "Manon Roy", "Nathan Girard");
 
         // Action
-        List<Map<String, Object>> employes = repository.listerEmployes();
+        List<EmployeeSummary> employes = repository.listerEmployes();
 
         // Vérification
-        assertEquals(attendus, employes.stream().map(employe -> employe.get("libelle")).toList());
+        assertEquals(attendus, employes.stream().map(EmployeeSummary::getLibelle).toList());
     }
 
     @Test
-    void listerEmployes_clesDuFormulaire() {
+    void listerEmployes_puissanceFiscaleEventuellementNulle() {
         // Préparation : Manon Roy (employé 6) n'a pas de véhicule, Nathan Girard (employé 3) a 9 CV
 
         // Action
-        List<Map<String, Object>> employes = repository.listerEmployes();
+        List<EmployeeSummary> employes = repository.listerEmployes();
 
-        // Vérification : clé puissance_fiscale présente même nulle, map modifiable
-        Map<String, Object> manon = employes.stream().filter(e -> "Manon Roy".equals(e.get("libelle")))
+        // Vérification
+        EmployeeSummary manon = employes.stream().filter(e -> "Manon Roy".equals(e.getLibelle()))
                 .findFirst().orElseThrow();
-        Map<String, Object> nathan = employes.stream().filter(e -> "Nathan Girard".equals(e.get("libelle")))
+        EmployeeSummary nathan = employes.stream().filter(e -> "Nathan Girard".equals(e.getLibelle()))
                 .findFirst().orElseThrow();
-        assertEquals(6L, manon.get("id"));
-        assertTrue(manon.containsKey("puissance_fiscale"));
-        assertNull(manon.get("puissance_fiscale"));
-        assertEquals(9, nathan.get("puissance_fiscale"));
-        nathan.put("tauxKm", 0.697);
-        assertEquals(0.697, nathan.get("tauxKm"));
+        assertEquals(6L, manon.getId());
+        assertNull(manon.getPuissanceFiscale());
+        assertEquals(3L, nathan.getId());
+        assertEquals(9, nathan.getPuissanceFiscale());
     }
 }

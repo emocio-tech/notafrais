@@ -1,6 +1,6 @@
 package fr.alderanconseil.notafrais.controller;
 
-import fr.alderanconseil.notafrais.model.MileageAllowance;
+import fr.alderanconseil.notafrais.dto.MileageAllowanceDto;
 import fr.alderanconseil.notafrais.service.MileageAllowanceService;
 import fr.alderanconseil.notafrais.service.ExpenseService;
 import org.springframework.http.ResponseEntity;
@@ -27,9 +27,9 @@ public class MileageAllowanceController {
      * Le champ {@code ajustement} explique si la puissance a été ramenée dans le barème.
      */
     @GetMapping(value = "/indemnites-km", params = "puissanceFiscale")
-    public ResponseEntity<MileageAllowance> calculer(@RequestParam int puissanceFiscale,
+    public ResponseEntity<MileageAllowanceDto> calculer(@RequestParam int puissanceFiscale,
                                                 @RequestParam double distanceKm) {
-        return ResponseEntity.ok(serviceIndemnitesKm.calculerIndemnite(puissanceFiscale, distanceKm));
+        return ResponseEntity.ok(serviceIndemnitesKm.simulerIndemnite(puissanceFiscale, distanceKm));
     }
 
     /**
@@ -37,8 +37,8 @@ public class MileageAllowanceController {
      * Utilisé par le formulaire de saisie pour afficher le montant HT à la volée.
      */
     @GetMapping(value = "/indemnites-km", params = "employeId")
-    public ResponseEntity<MileageAllowance> calculerPourEmploye(@RequestParam long employeId,
+    public ResponseEntity<MileageAllowanceDto> calculerPourEmploye(@RequestParam long employeId,
                                                            @RequestParam double distanceKm) {
-        return ResponseEntity.ok(serviceNotes.calculerIndemniteEmploye(employeId, distanceKm));
+        return ResponseEntity.ok(serviceNotes.simulerIndemniteEmploye(employeId, distanceKm));
     }
 }
