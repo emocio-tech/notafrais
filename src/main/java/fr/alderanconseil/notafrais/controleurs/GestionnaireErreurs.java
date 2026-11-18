@@ -1,5 +1,6 @@
 package fr.alderanconseil.notafrais.controleurs;
 
+import fr.alderanconseil.notafrais.erreurs.BaremeInconnu;
 import fr.alderanconseil.notafrais.erreurs.CategorieInvalide;
 import fr.alderanconseil.notafrais.erreurs.ErreurMetier;
 import fr.alderanconseil.notafrais.erreurs.NoteIntrouvable;
@@ -29,6 +30,11 @@ public class GestionnaireErreurs {
 
     @ExceptionHandler(PlafondDepasse.class)
     public ResponseEntity<Map<String, Object>> plafondDepasse(PlafondDepasse erreur) {
+        return reponse(HttpStatus.UNPROCESSABLE_ENTITY, erreur);
+    }
+
+    @ExceptionHandler(BaremeInconnu.class)
+    public ResponseEntity<Map<String, Object>> baremeInconnu(BaremeInconnu erreur) {
         return reponse(HttpStatus.UNPROCESSABLE_ENTITY, erreur);
     }
 
