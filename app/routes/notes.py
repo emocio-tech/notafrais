@@ -98,7 +98,7 @@ def changer_statut(note_id):
 def api_liste_notes():
     employe_id = request.args.get("employe", type=int)
     mois = request.args.get("mois") or None
-    statut = request.args.get("status") or None
+    statut = request.args.get("statut") or None
     return jsonify(service_notes.lister_notes(employe_id, mois, statut))
 
 

@@ -31,6 +31,14 @@ def test_lister_notes_api_jeu_complet(client):
     assert len(reponse.get_json()) == 8
 
 
+def test_lister_notes_api_filtre_statut(client):
+    # Préparation : le jeu de test contient 2 notes SOUMISE (6 et 7).
+    # Action
+    reponse = client.get("/notes?statut=SOUMISE")
+    # Vérification
+    assert {n["id"] for n in reponse.get_json()} == {6, 7}
+
+
 def test_recuperer_note_api_detail(client):
     # Préparation : la note 1 est un Restaurant à 45,00 € HT.
     # Action
