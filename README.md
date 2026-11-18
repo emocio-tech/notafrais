@@ -24,7 +24,27 @@ mis à jour automatiquement au lancement par les migrations Flyway
 ./mvnw spring-boot:run
 ```
 
-L'application est disponible sur http://localhost:8080.
+L'application est disponible sur http://localhost:8080 ; il faut se connecter.
+
+### Comptes de démonstration
+
+Mot de passe commun : `NotaFrais2026!` (à changer depuis « Mon compte »).
+
+| Compte | Rôle |
+|---|---|
+| `admin@alderan-conseil.fr` | Administrateur : toutes les notes, gestion des comptes |
+| `hugo.marchand@alderan-conseil.fr` | RH de Camille, Nathan, Léa, Lucas et Adam |
+| `lea.fontaine@alderan-conseil.fr` | RH de Hugo, Manon et Chloé |
+| `camille.lemoine@alderan-conseil.fr` (et les autres `prenom.nom@`) | Employé |
+| `invite@alderan-conseil.fr` | Compte sans accès |
+
+### Sécurité en production
+
+- Définir `NOTAFRAIS_JWT_SECRET` (au moins 32 caractères) : sans elle, une clé aléatoire
+  est générée et les utilisateurs sont déconnectés à chaque redémarrage.
+- Le cookie de session est `Secure` : servir l'application en HTTPS, ou passer
+  `notafrais.securite.cookie-secure=false` pour un accès HTTP hors `localhost`.
+- Changer les mots de passe des comptes de démonstration, ou les supprimer.
 
 
 ## Structure

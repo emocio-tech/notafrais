@@ -12,7 +12,7 @@
     <div class="entete-page">
         <div>
             <h1 th:text="'Rapport de ' + ${nomsMois[mois - 1]} + ' ' + ${annee}">Rapport mensuel</h1>
-            <p class="sous-titre">Total TTC des notes validées, par employé.</p>
+            <p class="sous-titre" th:text="${moi.admin} ? 'Total TTC des notes validées, par employé, pour toute l’entreprise.' : 'Total TTC des notes validées des employés de votre équipe.'"></p>
         </div>
         <nav class="navigation-mois" aria-label="Changer de mois">
             <a class="bouton bouton-discret" th:href="@{/rapports/{a}/{m}(a=${anneePrecedente}, m=${moisPrecedent})}"
@@ -54,7 +54,7 @@
         </table>
         <p class="vide" th:if="${#lists.isEmpty(lignes)}">
             Aucune note validée sur ce mois. Les notes soumises ou refusées n'apparaissent pas dans le rapport.
-            <a href="/notes?status=SOUMISE">Voir les notes en attente</a>
+            <a th:href="${moi.admin} ? '/notes?vue=toutes&status=SOUMISE' : '/notes?vue=equipe&status=SOUMISE'">Voir les notes en attente</a>
         </p>
     </div>
 </main>

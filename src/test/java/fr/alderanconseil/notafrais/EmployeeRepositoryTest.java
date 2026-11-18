@@ -1,5 +1,6 @@
 package fr.alderanconseil.notafrais;
 
+import fr.alderanconseil.notafrais.model.Role;
 import fr.alderanconseil.notafrais.repository.EmployeeRepository;
 import fr.alderanconseil.notafrais.repository.projection.EmployeeSummary;
 import org.junit.jupiter.api.Test;
@@ -94,5 +95,59 @@ class EmployeeRepositoryTest extends BaseRepositoryTest {
         assertNull(manon.getPuissanceFiscale());
         assertEquals(3L, nathan.getId());
         assertEquals(9, nathan.getPuissanceFiscale());
+    }
+
+    @Test
+    void listerIdsEquipe_rh() {
+        // Préparation : Hugo Marchand (2) est le RH de 1, 3, 4, 5 et 7
+        long rhId = 2;
+
+        // Action
+        List<Long> equipe = repository.listerIdsEquipe(rhId);
+
+        // Vérification
+        assertEquals(List.of(1L, 3L, 4L, 5L, 7L), equipe.stream().sorted().toList());
+    }
+
+    @Test
+    void listerEquipe_triParNomComplet() {
+        // Préparation : Léa Fontaine (4) est le RH de 2, 6 et 8
+        long rhId = 4;
+
+        // Action
+        List<EmployeeSummary> equipe = repository.listerEquipe(rhId);
+
+        // Vérification
+        assertEquals(List.of("Chloé Perrin", "Hugo Marchand", "Manon Roy"),
+                equipe.stream().map(EmployeeSummary::getLibelle).toList());
+    }
+
+    @Test
+    void countByRhId_rhEtEmploye() {
+        // Action et vérification : 3 employés pour Léa Fontaine, aucun pour Camille Lemoine
+        assertEquals(3, repository.countByRhId(4L));
+        assertEquals(0, repository.countByRhId(1L));
+    }
+
+    @Test
+    void recupererRhId_rhRattacheAUnAutreRh() {
+        // Action et vérification : Hugo Marchand (2) est rattaché à Léa Fontaine (4)
+        assertEquals(Optional.of(4L), repository.recupererRhId(2));
+    }
+
+    @Test
+    void recupererNomComplet_employeInconnu() {
+        // Action et vérification
+        assertEquals(Optional.of("Léa Fontaine"), repository.recupererNomComplet(4));
+        assertTrue(repository.recupererNomComplet(9999).isEmpty());
+    }
+
+    @Test
+    void listerParRole_rh() {
+        // Action
+        List<EmployeeSummary> rhs = repository.listerParRole(Role.ROLE_RH);
+
+        // Vérification
+        assertEquals(List.of("Hugo Marchand", "Léa Fontaine"), rhs.stream().map(EmployeeSummary::getLibelle).toList());
     }
 }

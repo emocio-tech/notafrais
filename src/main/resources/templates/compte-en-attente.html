@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{base :: entete('Compte en attente')}"></head>
+<body>
+<header th:replace="~{base :: menu('compte')}"></header>
+
+<main class="page page-etroite">
+    <h1>Votre compte n’a pas encore accès aux notes de frais</h1>
+    <p class="sous-titre" th:text="'Vous êtes connecté en tant que ' + ${moi.email} + '.'"></p>
+
+    <div class="surface encart">
+        <p>Pour saisir des notes de frais, un administrateur doit :</p>
+        <ul>
+            <li>vous attribuer le rôle <strong>Employé</strong> (ou RH) ;</li>
+            <li>lier votre compte à votre fiche employé ;</li>
+            <li>vous rattacher à votre RH, qui validera vos notes.</li>
+        </ul>
+        <p>Contactez le pôle outils internes. Vous aurez accès dès la modification faite, sans vous reconnecter.</p>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{base :: entete('Connexion')}"></head>
+<body>
+<header th:replace="~{base :: menu('')}"></header>
+
+<main class="page page-etroite">
+    <h1>Connexion</h1>
+    <p class="sous-titre">Connectez-vous avec votre adresse professionnelle pour saisir et suivre vos notes de frais.</p>
+
+    <p class="message message-info" th:if="${param.expiree != null}" role="status">
+        Votre session a expiré : reconnectez-vous pour continuer.
+    </p>
+    <p class="message message-info" th:if="${param.deconnecte != null}" role="status">
+        Vous êtes déconnecté.
+    </p>
+    <p class="message message-erreur" th:if="${erreur}" th:text="${erreur}" role="alert"></p>
+
+    <form class="formulaire surface" method="post" th:action="@{/connexion}">
+        <label class="champ">
+            <span>Email</span>
+            <input type="email" name="email" autocomplete="username" required autofocus
+                   th:value="${email}" placeholder="prenom.nom@alderan-conseil.fr">
+        </label>
+        <label class="champ">
+            <span>Mot de passe</span>
+            <input type="password" name="motDePasse" autocomplete="current-password" required>
+        </label>
+        <div class="formulaire-actions">
+            <button class="bouton" type="submit">Se connecter</button>
+        </div>
+        <p class="aide">Pas encore de compte, ou mot de passe oublié ? Les comptes sont créés par un
+            administrateur : contactez le pôle outils internes.</p>
+    </form>
+</main>
+</body>
+</html>

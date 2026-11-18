@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{base :: entete('Comptes')}"></head>
+<body>
+<header th:replace="~{base :: menu('comptes')}"></header>
+
+<main class="page">
+    <div class="entete-page">
+        <div>
+            <h1>Comptes</h1>
+            <p class="sous-titre">Chaque employé est rattaché à un RH, qui seul valide ses notes. Un RH est
+                rattaché à un autre RH : personne ne valide ses propres notes.</p>
+        </div>
+    </div>
+
+    <p class="message message-info" th:if="${information}" th:text="${information}" role="status"></p>
+    <p class="message message-erreur" th:if="${erreur}" th:text="${erreur}" role="alert"></p>
+
+    <div class="surface tableau-defilant">
+        <table class="tableau-comptes">
+            <thead>
+            <tr>
+                <th scope="col">Compte</th>
+                <th scope="col">Rôle</th>
+                <th scope="col">Fiche employé</th>
+                <th scope="col">RH qui valide ses notes</th>
+                <th scope="col"><span class="sr-only">Action</span></th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="c : ${comptes}" th:with="formulaire='compte-' + ${c.id}">
+                <td>
+                    <strong th:text="${c.email}"></strong>
+                    <small class="discret" th:if="${c.email == moi.email}">C’est vous</small>
+                </td>
+                <td>
+                    <select name="role" th:attr="form=${formulaire},aria-label='Rôle de ' + ${c.email}">
+                        <option th:each="r : ${roles}" th:value="${r.code}" th:text="${r.libelle}"
+                                th:selected="${r.code == c.role}"></option>
+                    </select>
+                </td>
+                <td>
+                    <select name="employeId" th:attr="form=${formulaire},aria-label='Fiche employé de ' + ${c.email}">
+                        <option value="">Aucune</option>
+                        <option th:each="e : ${employes}" th:value="${e.id}" th:text="${e.libelle}"
+                                th:selected="${e.id == c.employeId}"></option>
+                    </select>
+                </td>
+                <td>
+                    <select name="rhId" th:attr="form=${formulaire},aria-label='RH de ' + ${c.email}">
+                        <option value="">Aucun</option>
+                        <option th:each="r : ${rhs}" th:value="${r.id}" th:text="${r.libelle}"
+                                th:selected="${r.id == c.rhId}"></option>
+                    </select>
+                </td>
+                <td>
+                    <form method="post" th:id="${formulaire}" th:action="@{/admin/comptes/{id}(id=${c.id})}">
+                        <button class="bouton bouton-discret" type="submit">Enregistrer</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <h2 class="titre-section">Créer un compte</h2>
+    <form class="formulaire formulaire-large surface" method="post" th:action="@{/admin/comptes}">
+        <div class="deux-colonnes">
+            <label class="champ">
+                <span>Email</span>
+                <input type="email" name="email" required th:value="${saisie?.email}"
+                       placeholder="prenom.nom@alderan-conseil.fr">
+            </label>
+            <label class="champ">
+                <span>Mot de passe initial</span>
+                <input type="password" name="motDePasse" autocomplete="new-password" minlength="10" required>
+            </label>
+        </div>
+        <div class="deux-colonnes">
+            <label class="champ">
+                <span>Rôle</span>
+                <select name="role">
+                    <option th:each="r : ${roles}" th:value="${r.code}" th:text="${r.libelle}"
+                            th:selected="${saisie != null ? r.code == saisie.role : r.code == 'ROLE_EMPLOYEE'}"></option>
+                </select>
+            </label>
+            <label class="champ">
+                <span>Fiche employé</span>
+                <select name="employeId">
+                    <option value="">Aucune</option>
+                    <option th:each="e : ${employes}" th:value="${e.id}" th:text="${e.libelle}"
+                            th:selected="${saisie != null and e.id == saisie.employeId}"></option>
+                </select>
+            </label>
+        </div>
+        <label class="champ">
+            <span>RH qui validera ses notes</span>
+            <select name="rhId">
+                <option value="">Aucun</option>
+                <option th:each="r : ${rhs}" th:value="${r.id}" th:text="${r.libelle}"
+                        th:selected="${saisie != null and r.id == saisie.rhId}"></option>
+            </select>
+        </label>
+        <p class="aide">Un compte Employé ou RH doit être lié à sa fiche employé. « Compte sans accès »
+            permet de se connecter sans rien voir, en attendant l’attribution d’un rôle. Le mot de passe
+            initial fait au moins 10 caractères ; l’utilisateur peut le changer depuis « Mon compte ».</p>
+        <div class="formulaire-actions">
+            <button class="bouton" type="submit">Créer le compte</button>
+        </div>
+    </form>
+</main>
+</body>
+</html>

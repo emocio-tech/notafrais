@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{base :: entete('Mon compte')}"></head>
+<body>
+<header th:replace="~{base :: menu('compte')}"></header>
+
+<main class="page page-etroite">
+    <h1>Mon compte</h1>
+
+    <p class="message message-info" th:if="${information}" th:text="${information}" role="status"></p>
+
+    <dl class="surface encart fiche-compte">
+        <dt>Email</dt>
+        <dd th:text="${moi.email}"></dd>
+        <dt>Rôle</dt>
+        <dd th:text="${moi.roleLibelle}"></dd>
+        <th:block th:if="${moi.employeId != null}">
+            <dt>Mes notes sont validées par</dt>
+            <dd th:text="${moi.rhNom != null} ? ${moi.rhNom} : 'aucun RH rattaché (un administrateur valide vos notes)'"></dd>
+        </th:block>
+    </dl>
+
+    <h2 class="titre-section">Changer mon mot de passe</h2>
+    <p class="message message-erreur" th:if="${erreur}" th:text="${erreur}" role="alert"></p>
+
+    <form class="formulaire surface" method="post" th:action="@{/mon-compte}">
+        <label class="champ">
+            <span>Mot de passe actuel</span>
+            <input type="password" name="ancienMotDePasse" autocomplete="current-password" required>
+        </label>
+        <div class="deux-colonnes">
+            <label class="champ">
+                <span>Nouveau mot de passe</span>
+                <input type="password" name="nouveauMotDePasse" autocomplete="new-password" minlength="10" required>
+            </label>
+            <label class="champ">
+                <span>Confirmation</span>
+                <input type="password" name="confirmation" autocomplete="new-password" minlength="10" required>
+            </label>
+        </div>
+        <p class="aide">Au moins 10 caractères.</p>
+        <div class="formulaire-actions">
+            <button class="bouton" type="submit">Changer le mot de passe</button>
+        </div>
+    </form>
+</main>
+</body>
+</html>

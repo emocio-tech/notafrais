@@ -11,6 +11,7 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -31,6 +32,8 @@ public interface ExpenseRepository extends JpaRepository<ExpenseEntity, Long> {
      * des plus récentes aux plus anciennes.
      *
      * @param prefixeMois motif {@code LIKE} sur la date, par exemple {@code 2026-03%}
+     * @param tous        {@code true} pour ignorer {@code employeIds}
+     * @param employeIds  auteurs autorisés quand {@code tous} vaut {@code false} (liste non vide)
      */
     @EntityGraph(attributePaths = "employe")
     @Query("""
@@ -38,9 +41,11 @@ public interface ExpenseRepository extends JpaRepository<ExpenseEntity, Long> {
             where (:employeId is null or n.employeId = :employeId)
               and (:prefixeMois is null or n.dateNote like :prefixeMois)
               and (:statut is null or n.statut = :statut)
+              and (:tous = true or n.employeId in :employeIds)
             order by n.dateNote desc, n.id desc
             """)
-    List<ExpenseEntity> rechercher(Long employeId, String prefixeMois, String statut, Limit limite);
+    List<ExpenseEntity> rechercher(Long employeId, String prefixeMois, String statut,
+                                   boolean tous, Collection<Long> employeIds, Limit limite);
 
     /**
      * Notes dont la date commence par le préfixe donné (un mois {@code yyyy-MM}), dans l'ordre chronologique.
@@ -66,6 +71,11 @@ public interface ExpenseRepository extends JpaRepository<ExpenseEntity, Long> {
     long countByStatut(String statut);
 
     /**
+     * Nombre de notes à un statut donné parmi celles des auteurs donnés.
+     */
+    long countByEmployeIdInAndStatut(Collection<Long> employeIds, String statut);
+
+    /**
      * Modifie le statut d'une note (sans effet si elle n'existe pas).
      */
     @Transactional
@@ -78,9 +88,24 @@ public interface ExpenseRepository extends JpaRepository<ExpenseEntity, Long> {
      * (format yyyy-MM) et statut. Au plus {@value #LIMITE_LISTE} notes.
      */
     default List<Expense> listerNotes(Long employeId, String mois, String statut) {
+        return listerNotes(employeId, mois, statut, null);
+    }
+
+    /**
+     * Liste les notes comme {@link #listerNotes(Long, String, String)}, restreintes aux auteurs
+     * visibles par l'utilisateur.
+     *
+     * @param auteursVisibles identifiants des employés dont les notes sont visibles,
+     *                        ou {@code null} pour toutes les notes
+     */
+    default List<Expense> listerNotes(Long employeId, String mois, String statut, Collection<Long> auteursVisibles) {
+        if (auteursVisibles != null && auteursVisibles.isEmpty()) {
+            return List.of();
+        }
         String prefixeMois = estVide(mois) ? null : mois + "%";
+        boolean tous = auteursVisibles == null;
         return versModele(rechercher(employeId, prefixeMois, estVide(statut) ? null : statut,
-                Limit.of(LIMITE_LISTE)));
+                tous, tous ? List.of(-1L) : auteursVisibles, Limit.of(LIMITE_LISTE)));
     }
 
     /**

@@ -199,4 +199,34 @@ class ExpenseRepositoryTest extends BaseRepositoryTest {
         // Vérification
         assertEquals(6, nombre);
     }
+
+    @Test
+    void listerNotes_auteursVisibles() {
+        // Préparation : notes de Camille Lemoine (1) et de Nathan Girard (3) en mars : 1, 3, 6 et 11
+        List<Long> auteurs = List.of(1L, 3L);
+
+        // Action
+        List<Expense> notes = repository.listerNotes(null, "2026-03", null, auteurs);
+
+        // Vérification
+        assertEquals(List.of(1L, 3L, 6L, 11L), ids(notes).stream().sorted().toList());
+    }
+
+    @Test
+    void listerNotes_aucunAuteurVisible() {
+        // Action et vérification : un compte sans fiche employé ne voit rien
+        assertTrue(repository.listerNotes(null, null, null, List.of()).isEmpty());
+    }
+
+    @Test
+    void countByEmployeIdInAndStatut_notesAValider() {
+        // Préparation : notes SOUMISE de l'équipe de Léa Fontaine (2, 6 et 8) : 2, 7, 29, 39 et 45
+        List<Long> equipe = List.of(2L, 6L, 8L);
+
+        // Action
+        long nombre = repository.countByEmployeIdInAndStatut(equipe, ExpenseStatus.SOUMISE.name());
+
+        // Vérification
+        assertEquals(5, nombre);
+    }
 }

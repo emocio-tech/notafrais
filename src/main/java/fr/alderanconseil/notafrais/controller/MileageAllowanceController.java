@@ -1,6 +1,8 @@
 package fr.alderanconseil.notafrais.controller;
 
 import fr.alderanconseil.notafrais.dto.MileageAllowanceDto;
+import fr.alderanconseil.notafrais.security.CurrentUser;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import fr.alderanconseil.notafrais.service.MileageAllowanceService;
 import fr.alderanconseil.notafrais.service.ExpenseService;
 import org.springframework.http.ResponseEntity;
@@ -35,10 +37,12 @@ public class MileageAllowanceController {
     /**
      * Indemnité d'un déplacement d'un employé, selon la puissance fiscale de son véhicule.
      * Utilisé par le formulaire de saisie pour afficher le montant HT à la volée.
+     * Réservé à l'employé lui-même, à son RH et à l'administrateur.
      */
     @GetMapping(value = "/indemnites-km", params = "employeId")
-    public ResponseEntity<MileageAllowanceDto> calculerPourEmploye(@RequestParam long employeId,
+    public ResponseEntity<MileageAllowanceDto> calculerPourEmploye(@AuthenticationPrincipal CurrentUser moi,
+                                                                   @RequestParam long employeId,
                                                            @RequestParam double distanceKm) {
-        return ResponseEntity.ok(serviceNotes.simulerIndemniteEmploye(employeId, distanceKm));
+        return ResponseEntity.ok(serviceNotes.simulerIndemniteEmploye(moi, employeId, distanceKm));
     }
 }

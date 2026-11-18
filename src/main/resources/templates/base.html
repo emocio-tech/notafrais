@@ -9,15 +9,39 @@
 </head>
 <body>
 
-<!-- Barre du haut : actif = « notes », « nouvelle » ou « rapport » -->
+<!-- Barre du haut, selon le rôle de l'utilisateur connecté (moi).
+     actif : mes-notes, equipe, toutes, nouvelle, rapport, comptes ou compte. -->
 <header class="barre" th:fragment="menu(actif)">
     <div class="barre-contenu">
-        <a class="marque" href="/notes">NotaFrais</a>
-        <nav class="navigation" aria-label="Navigation principale">
-            <a href="/notes" th:attr="aria-current=${actif == 'notes'} ? 'page'">Notes de frais</a>
-            <a href="/rapports/2026/4" th:attr="aria-current=${actif == 'rapport'} ? 'page'">Rapport mensuel</a>
-            <a class="bouton" href="/notes/nouvelle" th:attr="aria-current=${actif == 'nouvelle'} ? 'page'">Nouvelle note</a>
+        <a class="marque" href="/">NotaFrais</a>
+
+        <nav class="navigation" th:if="${moi != null and moi.employe}" aria-label="Navigation principale">
+            <a th:if="${moi.employeId != null}" href="/notes?vue=mes-notes"
+               th:attr="aria-current=${actif == 'mes-notes'} ? 'page'">Mes notes</a>
+            <a th:if="${moi.rh and !moi.admin}" href="/notes?vue=equipe&status=SOUMISE"
+               th:attr="aria-current=${actif == 'equipe'} ? 'page'">À valider<span class="compteur"
+                    th:if="${moi.notesAValider > 0}" th:text="${moi.notesAValider}"
+                    th:attr="aria-label=${moi.notesAValider} + ' en attente'"></span></a>
+            <a th:if="${moi.admin}" href="/notes?vue=toutes"
+               th:attr="aria-current=${actif == 'toutes'} ? 'page'">Toutes les notes</a>
+            <a th:if="${moi.rh}" href="/rapports/2026/4"
+               th:attr="aria-current=${actif == 'rapport'} ? 'page'"
+               th:text="${moi.admin} ? 'Rapport mensuel' : 'Rapport de l’équipe'">Rapport</a>
+            <a th:if="${moi.admin}" href="/admin/comptes"
+               th:attr="aria-current=${actif == 'comptes'} ? 'page'">Comptes</a>
+            <a th:if="${moi.employeId != null or moi.admin}" class="bouton" href="/notes/nouvelle"
+               th:attr="aria-current=${actif == 'nouvelle'} ? 'page'">Nouvelle note</a>
         </nav>
+
+        <div class="utilisateur" th:if="${moi != null}">
+            <a class="utilisateur-nom" href="/mon-compte" th:attr="aria-current=${actif == 'compte'} ? 'page'">
+                <span th:text="${moi.nom}">Nom</span>
+                <small th:text="${moi.roleLibelle}">Rôle</small>
+            </a>
+            <form th:action="@{/deconnexion}" method="post">
+                <button class="lien-bouton" type="submit">Se déconnecter</button>
+            </form>
+        </div>
     </div>
 </header>
 

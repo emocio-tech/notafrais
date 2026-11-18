@@ -2,15 +2,16 @@
 <html lang="fr" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{base :: entete('Note ' + ${note.id})}"></head>
 <body>
-<header th:replace="~{base :: menu('notes')}"></header>
+<header th:replace="~{base :: menu(${note.employeId == moi.employeId} ? 'mes-notes' : (${moi.admin} ? 'toutes' : 'equipe'))}"></header>
 
-<main class="page">
+<main class="page" th:with="saNote=${note.employeId == moi.employeId}">
     <p class="message message-info" th:if="${information}" th:text="${information}" role="status"></p>
 
     <div class="entete-page">
         <div>
             <h1 th:text="${note.libelle}">Libellé de la note</h1>
-            <p class="sous-titre" th:text="'Note de frais n° ' + ${note.id} + ', saisie par ' + ${note.employe}"></p>
+            <p class="sous-titre"
+               th:text="'Note de frais n° ' + ${note.id} + (${saNote} ? ', saisie par vous' : ', saisie par ' + ${note.employe})"></p>
         </div>
     </div>
 
@@ -55,22 +56,42 @@
             </article>
         </div>
 
-        <form class="action-statut surface" method="post" th:action="'/notes/' + ${note.id} + '/statut'">
-            <h2>Statut de la note</h2>
-            <p>Valider ou refuser la note, ou la remettre en attente. Seules les notes validées
-                comptent dans le rapport mensuel et l'export.</p>
-            <fieldset class="choix-statut">
-                <legend class="sr-only">Nouveau statut</legend>
-                <label th:each="s : ${statuts}">
-                    <input type="radio" name="statut" th:value="${s}" th:checked="${s == note.statut}">
-                    <span th:replace="~{base :: statut(${s})}"></span>
-                </label>
-            </fieldset>
-            <button class="bouton" type="submit">Enregistrer le statut</button>
+        <!-- Le RH de l'auteur (ou l'administrateur) décide -->
+        <form class="action-statut surface" th:if="${droits.peutDecider}" method="post"
+              th:action="@{/notes/{id}/statut(id=${note.id})}">
+            <h2>Votre décision</h2>
+            <p th:if="${note.statut == 'SOUMISE'}"
+               th:text="${note.employe} + ' attend votre décision sur cette note.'"></p>
+            <p th:unless="${note.statut == 'SOUMISE'}">
+                Cette note est <span th:replace="~{base :: statut(${note.statut})}"></span>.
+                Vous pouvez revenir sur votre décision.
+            </p>
+            <div class="decision">
+                <button th:unless="${note.statut == 'VALIDEE'}" class="bouton bouton-valider" type="submit"
+                        name="statut" value="VALIDEE">Valider la note</button>
+                <button th:unless="${note.statut == 'REFUSEE'}" class="bouton bouton-refuser" type="submit"
+                        name="statut" value="REFUSEE">Refuser la note</button>
+                <button th:unless="${note.statut == 'SOUMISE'}" class="bouton bouton-discret" type="submit"
+                        name="statut" value="SOUMISE">Remettre en attente</button>
+            </div>
+            <p class="aide">Seules les notes validées comptent dans le rapport mensuel et l’export.</p>
         </form>
+
+        <!-- Les autres suivent la note sans pouvoir décider -->
+        <section class="action-statut surface" th:unless="${droits.peutDecider}" aria-labelledby="suivi">
+            <h2 id="suivi">Suivi de la note</h2>
+            <p class="suivi-statut" th:switch="${note.statut}">
+                <th:block th:case="'SOUMISE'"
+                          th:text="${droits.validateur != null} ? 'En attente de validation par ' + ${droits.validateur} + ' (RH).' : 'En attente de validation.'"></th:block>
+                <th:block th:case="'VALIDEE'">Validée : elle sera remboursée et figure dans le rapport mensuel.</th:block>
+                <th:block th:case="'REFUSEE'">Refusée : elle ne sera pas remboursée.</th:block>
+            </p>
+            <p th:if="${droits.message}" th:text="${droits.message}"></p>
+        </section>
     </div>
 
-    <a class="retour" href="/notes">Toutes les notes</a>
+    <a class="retour"
+       th:href="${saNote} ? '/notes?vue=mes-notes' : (${moi.admin} ? '/notes?vue=toutes' : '/notes?vue=equipe')">Retour à la liste</a>
 </main>
 </body>
 </html>

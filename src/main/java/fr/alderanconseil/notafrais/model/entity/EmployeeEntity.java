@@ -35,6 +35,10 @@ public class EmployeeEntity {
     @Column(name = "puissance_fiscale")
     private Integer puissanceFiscale;
 
+    /** RH rattaché, qui valide les notes de l'employé ; {@code null} si aucun. */
+    @Column(name = "rh_id", columnDefinition = "integer")
+    private Long rhId;
+
     protected EmployeeEntity() {
     }
 
@@ -59,5 +63,13 @@ public class EmployeeEntity {
 
     public Integer getPuissanceFiscale() {
         return puissanceFiscale;
+    }
+
+    public Long getRhId() {
+        return rhId;
+    }
+
+    public void setRhId(Long rhId) {
+        this.rhId = rhId;
     }
 }

@@ -3,8 +3,10 @@ package fr.alderanconseil.notafrais.service;
 import fr.alderanconseil.notafrais.repository.ExpenseRepository;
 import fr.alderanconseil.notafrais.model.Expense;
 import fr.alderanconseil.notafrais.model.ExpenseStatus;
+import fr.alderanconseil.notafrais.security.CurrentUser;
 import org.springframework.stereotype.Service;
 
+import java.util.Collection;
 import java.util.Locale;
 
 /**
@@ -17,18 +19,23 @@ public class ExportService {
     private static final String ENTETE = "id;date;employe;categorie;libelle;montant_ht;tva;ttc;distance_km";
 
     private final ExpenseRepository bdd;
+    private final ExpenseAuthorizationService autorisations;
 
-    public ExportService(ExpenseRepository bdd) {
+    public ExportService(ExpenseRepository bdd, ExpenseAuthorizationService autorisations) {
         this.bdd = bdd;
+        this.autorisations = autorisations;
     }
 
     /**
-     * Génère le CSV des notes validées d'un mois donné (séparateur point-virgule).
+     * Génère le CSV des notes validées d'un mois donné (séparateur point-virgule) :
+     * celles de son équipe pour un RH, toutes pour l'administrateur.
      */
-    public String genererExportMensuel(int annee, int mois) {
+    public String genererExportMensuel(CurrentUser utilisateur, int annee, int mois) {
+        Collection<Long> perimetre = utilisateur.estAdmin() ? null : autorisations.equipe(utilisateur);
         StringBuilder csv = new StringBuilder(ENTETE).append('\n');
         for (Expense note : bdd.listerNotesDuMois(annee, mois)) {
-            if (!ExpenseStatus.VALIDEE.name().equals(note.statut())) {
+            if (!ExpenseStatus.VALIDEE.name().equals(note.statut())
+                    || (perimetre != null && !perimetre.contains(note.employeId()))) {
                 continue;
             }
             double ttc = VatService.calculerTtc(note);

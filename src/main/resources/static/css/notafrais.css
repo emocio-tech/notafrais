@@ -107,6 +107,7 @@ h2 {
 }
 
 .marque {
+    margin-right: auto;
     font-size: var(--t-moyen);
     font-weight: 700;
     letter-spacing: -0.03em;
@@ -122,7 +123,6 @@ h2 {
     align-items: center;
     gap: 0.25rem;
     flex-wrap: wrap;
-    margin-left: auto;
 }
 
 .navigation a {
@@ -748,5 +748,192 @@ tfoot td {
     .tableau-notes .col-ht,
     .tableau-notes .col-categorie {
         display: none;
+    }
+}
+
+/* ---------- Utilisateur connecté (barre du haut) ---------- */
+
+.utilisateur {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding-left: 1rem;
+    border-left: 1px solid var(--filet);
+}
+
+.utilisateur form {
+    margin: 0;
+}
+
+.utilisateur-nom {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+    color: var(--encre);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.utilisateur-nom small {
+    font-weight: 400;
+    font-size: var(--t-petit);
+    color: var(--graphite);
+}
+
+.utilisateur-nom:hover span {
+    text-decoration: underline;
+}
+
+.lien-bouton {
+    font: inherit;
+    font-size: var(--t-petit);
+    color: var(--graphite);
+    background: none;
+    border: 0;
+    padding: 0.25rem 0;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+}
+
+.lien-bouton:hover {
+    color: var(--encre);
+}
+
+/* Nombre de notes en attente de décision (RH) */
+.compteur {
+    display: inline-block;
+    min-width: 1.4rem;
+    margin-left: 0.4rem;
+    padding: 0 0.4rem;
+    border-radius: 999px;
+    background: var(--soumise);
+    color: var(--blanc);
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1.4rem;
+    text-align: center;
+}
+
+/* ---------- Pages étroites : connexion, compte, erreur ---------- */
+
+.page-etroite {
+    max-width: 40rem;
+}
+
+.page-etroite h1 {
+    margin-bottom: 0.35rem;
+}
+
+.page-etroite .sous-titre {
+    margin-bottom: 1.5rem;
+}
+
+.encart {
+    padding: 1.25rem 1.5rem;
+    margin: 0 0 2rem;
+}
+
+.encart p:first-child {
+    margin-top: 0;
+}
+
+.encart ul {
+    padding-left: 1.25rem;
+}
+
+.fiche-compte {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.5rem 1.5rem;
+}
+
+.fiche-compte dt {
+    color: var(--graphite);
+}
+
+.fiche-compte dd {
+    margin: 0;
+    font-weight: 600;
+}
+
+.titre-section {
+    margin: 2.5rem 0 1rem;
+}
+
+.valeur-fixe {
+    margin: 0;
+    min-height: 2.625rem;
+    display: flex;
+    align-items: center;
+    font-weight: 600;
+}
+
+/* ---------- Décision du RH (page détail) ---------- */
+
+.decision {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.bouton-valider {
+    background: var(--validee);
+    border-color: var(--validee);
+}
+
+.bouton-valider:hover {
+    background: #165a38;
+}
+
+.bouton-refuser {
+    background: var(--blanc);
+    color: var(--refusee);
+    border-color: var(--refusee);
+}
+
+.bouton-refuser:hover {
+    background: var(--refusee-fond);
+}
+
+.action-statut .statut {
+    vertical-align: baseline;
+}
+
+.suivi-statut {
+    font-weight: 600;
+    color: var(--encre);
+}
+
+.action-statut p.suivi-statut {
+    color: var(--encre);
+}
+
+/* ---------- Administration des comptes ---------- */
+
+.formulaire-large {
+    max-width: 52rem;
+}
+
+.tableau-comptes td {
+    vertical-align: middle;
+}
+
+.tableau-comptes select {
+    width: 100%;
+    min-width: 9rem;
+}
+
+.tableau-comptes small {
+    display: block;
+}
+
+@media (max-width: 760px) {
+    .utilisateur {
+        border-left: 0;
+        padding-left: 0;
+        width: 100%;
+        justify-content: space-between;
     }
 }

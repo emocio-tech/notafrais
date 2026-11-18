@@ -13,11 +13,14 @@ import org.springframework.web.bind.annotation.RequestHeader;
 
 import java.nio.charset.StandardCharsets;
 import fr.alderanconseil.notafrais.dto.ReportLineDto;
+import fr.alderanconseil.notafrais.security.CurrentUser;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 
 import java.util.List;
 
 /**
- * Export CSV et rapport mensuel des notes de frais.
+ * Export CSV et rapport mensuel des notes de frais validées : l'équipe d'un RH,
+ * ou toute l'entreprise pour l'administrateur (rôle RH au minimum).
  */
 @Controller
 public class ReportController {
@@ -34,8 +37,9 @@ public class ReportController {
      * Télécharge le CSV des notes validées d'un mois donné.
      */
     @GetMapping("/export/{annee}/{mois}")
-    public ResponseEntity<String> exportCsv(@PathVariable int annee, @PathVariable int mois) {
-        String csv = serviceExport.genererExportMensuel(annee, mois);
+    public ResponseEntity<String> exportCsv(@AuthenticationPrincipal CurrentUser moi,
+                                            @PathVariable int annee, @PathVariable int mois) {
+        String csv = serviceExport.genererExportMensuel(moi, annee, mois);
         String nom = String.format("notes-%04d-%02d.csv", annee, mois);
         return ResponseEntity.ok()
                 .contentType(new MediaType("text", "csv", StandardCharsets.UTF_8))
@@ -48,10 +52,10 @@ public class ReportController {
      * Page HTML ou JSON selon l'en-tête Accept.
      */
     @GetMapping("/rapports/{annee}/{mois}")
-    public Object rapport(@PathVariable int annee, @PathVariable int mois,
+    public Object rapport(@AuthenticationPrincipal CurrentUser moi, @PathVariable int annee, @PathVariable int mois,
                           @RequestHeader(value = "Accept", required = false) String accept,
                           Model model) {
-        List<ReportLineDto> lignes = serviceRapports.calculerRapportMensuel(annee, mois);
+        List<ReportLineDto> lignes = serviceRapports.calculerRapportMensuel(moi, annee, mois);
         if (accept != null && accept.contains("text/html")) {
             model.addAttribute("annee", annee);
             model.addAttribute("mois", mois);

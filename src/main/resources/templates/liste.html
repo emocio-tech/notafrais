@@ -2,23 +2,31 @@
 <html lang="fr" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{base :: entete('Notes de frais')}"></head>
 <body>
-<header th:replace="~{base :: menu('notes')}"></header>
+<header th:replace="~{base :: menu(${vue.code})}"></header>
 
-<main class="page">
+<main class="page" th:with="mesNotes=${vue.name() == 'MES_NOTES'}, equipe=${vue.name() == 'EQUIPE'},
+                             aValider=${equipe and #strings.toString(param.status) == 'SOUMISE'}">
     <div class="entete-page">
         <div>
-            <h1>Notes de frais</h1>
-            <p class="sous-titre"
-               th:text="${#lists.size(notes)} + (${#lists.size(notes)} > 1 ? ' notes' : ' note') + ', les plus récentes en premier'">
+            <h1 th:text="${aValider} ? 'Notes à valider' : ${vue.titre}">Notes de frais</h1>
+            <p class="sous-titre" th:if="${aValider}"
+               th:text="${#lists.size(notes)} == 0 ? 'Aucune note de votre équipe n’attend votre décision.'
+                        : ${#lists.size(notes)} + (${#lists.size(notes)} > 1 ? ' notes de votre équipe attendent' : ' note de votre équipe attend') + ' votre décision.'">
+            </p>
+            <p class="sous-titre" th:unless="${aValider}"
+               th:text="${#lists.size(notes)} + (${#lists.size(notes)} > 1 ? ' notes' : ' note') + ', les plus récentes en premier'
+                        + (${mesNotes and moi.rhNom != null} ? '. Elles sont validées par ' + ${moi.rhNom} + ', votre RH.' : '')">
             </p>
         </div>
+        <a th:if="${mesNotes}" class="bouton" href="/notes/nouvelle">Saisir une note</a>
     </div>
 
     <form class="filtres surface" method="get" action="/notes">
-        <label class="champ">
-            <span>Employé</span>
+        <input type="hidden" name="vue" th:value="${vue.code}">
+        <label class="champ" th:unless="${#lists.isEmpty(employes)}">
+            <span th:text="${equipe} ? 'Membre de l’équipe' : 'Employé'">Employé</span>
             <select name="employe">
-                <option value="">Tous les employés</option>
+                <option value="" th:text="${equipe} ? 'Toute l’équipe' : 'Tous les employés'">Tous</option>
                 <option th:each="e : ${employes}" th:value="${e.id}" th:text="${e.libelle}"
                         th:selected="${#strings.toString(param.employe) == #strings.toString(e.id)}"></option>
             </select>
@@ -39,7 +47,7 @@
         <div class="filtres-actions">
             <button class="bouton" type="submit">Filtrer</button>
             <a th:if="${param.employe != null or param.mois != null or param.status != null}"
-               class="bouton bouton-discret" href="/notes">Effacer</a>
+               class="bouton bouton-discret" th:href="@{/notes(vue=${vue.code})}">Effacer</a>
         </div>
     </form>
 
@@ -49,7 +57,7 @@
             <tr>
                 <th scope="col">Date</th>
                 <th scope="col">Note</th>
-                <th scope="col">Employé</th>
+                <th scope="col" th:unless="${mesNotes}">Employé</th>
                 <th scope="col">Catégorie</th>
                 <th scope="col" class="montant">HT</th>
                 <th scope="col" class="montant">TTC</th>
@@ -65,7 +73,7 @@
                     <small th:if="${n.distanceKm != null}"
                            th:text="'Voiture personnelle, ' + ${#numbers.formatDecimal(n.distanceKm, 1, 'NONE', 1, 'COMMA')} + ' km'"></small>
                 </td>
-                <td class="col-employe" th:text="${n.employe}"></td>
+                <td class="col-employe" th:unless="${mesNotes}" th:text="${n.employe}"></td>
                 <td class="discret col-categorie" th:text="${n.categorie}"></td>
                 <td class="montant col-ht" th:text="${#numbers.formatDecimal(n.montantHt, 1, 'WHITESPACE', 2, 'COMMA')} + ' €'"></td>
                 <td class="montant col-ttc" th:text="${#numbers.formatDecimal(n.montantTtc, 1, 'WHITESPACE', 2, 'COMMA')} + ' €'"></td>
@@ -73,10 +81,15 @@
             </tr>
             </tbody>
         </table>
-        <p class="vide" th:if="${#lists.isEmpty(notes)}">
-            Aucune note ne correspond à ces filtres.
-            <a href="/notes">Afficher toutes les notes</a>
-        </p>
+
+        <div class="vide" th:if="${#lists.isEmpty(notes)}" th:switch="true">
+            <p th:case="${aValider}">Tout est traité : aucune note de votre équipe n’attend votre décision.
+                <a th:href="@{/notes(vue='equipe')}">Voir toutes les notes de l’équipe</a></p>
+            <p th:case="${mesNotes and param.mois == null and param.status == null}">Vous n’avez encore saisi
+                aucune note de frais. <a href="/notes/nouvelle">Saisir ma première note</a></p>
+            <p th:case="*">Aucune note ne correspond à ces filtres.
+                <a th:href="@{/notes(vue=${vue.code})}">Effacer les filtres</a></p>
+        </div>
     </div>
 </main>
 </body>

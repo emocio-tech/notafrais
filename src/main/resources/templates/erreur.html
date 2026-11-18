@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{base :: entete(${titre})}"></head>
+<body>
+<header th:replace="~{base :: menu('')}"></header>
+
+<main class="page page-etroite">
+    <h1 th:text="${titre}">Erreur</h1>
+    <p class="message message-erreur" th:text="${message}" role="alert">Message d'erreur</p>
+    <p>
+        <a th:if="${moi != null and moi.employe}" href="/">Revenir à mes notes de frais</a>
+        <a th:if="${moi == null}" href="/connexion">Se connecter</a>
+    </p>
+</main>
+</body>
+</html>

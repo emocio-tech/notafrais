@@ -4,11 +4,13 @@ import fr.alderanconseil.notafrais.dto.ReportLineDto;
 import fr.alderanconseil.notafrais.mapper.ReportMapper;
 import fr.alderanconseil.notafrais.repository.EmployeeRepository;
 import fr.alderanconseil.notafrais.repository.ExpenseRepository;
+import fr.alderanconseil.notafrais.security.CurrentUser;
 import fr.alderanconseil.notafrais.exception.ExpenseNotFoundException;
 import fr.alderanconseil.notafrais.model.Expense;
 import fr.alderanconseil.notafrais.model.ExpenseStatus;
 import org.springframework.stereotype.Service;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -22,21 +24,26 @@ public class ReportService {
     private final ExpenseRepository bdd;
     private final EmployeeRepository employeRepository;
     private final ReportMapper mapper;
+    private final ExpenseAuthorizationService autorisations;
 
-    public ReportService(ExpenseRepository bdd, EmployeeRepository employeRepository, ReportMapper mapper) {
+    public ReportService(ExpenseRepository bdd, EmployeeRepository employeRepository, ReportMapper mapper,
+                         ExpenseAuthorizationService autorisations) {
         this.bdd = bdd;
         this.employeRepository = employeRepository;
         this.mapper = mapper;
+        this.autorisations = autorisations;
     }
 
     /**
-     * Calcule le total TTC des notes validées de chaque employé sur un mois,
-     * trié par employé.
+     * Calcule le total TTC des notes validées de chaque employé sur un mois, trié par employé :
+     * celles de son équipe pour un RH, toutes pour l'administrateur.
      */
-    public List<ReportLineDto> calculerRapportMensuel(int annee, int mois) {
+    public List<ReportLineDto> calculerRapportMensuel(CurrentUser utilisateur, int annee, int mois) {
+        Collection<Long> perimetre = utilisateur.estAdmin() ? null : autorisations.equipe(utilisateur);
         Map<String, Double> totaux = new TreeMap<>();
         for (Expense note : bdd.listerNotesDuMois(annee, mois)) {
-            if (!ExpenseStatus.VALIDEE.name().equals(note.statut())) {
+            if (!ExpenseStatus.VALIDEE.name().equals(note.statut())
+                    || (perimetre != null && !perimetre.contains(note.employeId()))) {
                 continue;
             }
             double ttc = VatService.calculerTtc(note);
